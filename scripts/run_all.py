@@ -27,12 +27,14 @@ def verify_raw_data(raw_dir: Path) -> list[Path]:
 
 
 def main() -> None:
-    """Run currently implemented pipeline stages (staging -> mart)."""
+    """Run currently implemented pipeline stages (staging -> mart -> chronological splits)."""
     from scripts.run_mart import main as run_mart_main
+    from scripts.run_splits import main as run_splits_main
     from scripts.run_staging import main as run_staging_main
 
     run_staging_main([])
     run_mart_main([])
+    run_splits_main([])
 
 
 if __name__ == "__main__":
