@@ -16,6 +16,12 @@ from src.contracts.feature_glossary import (
 from src.contracts.protocols import FeatureBuilder, StagingTables
 from src.data.raw_to_staging import STAGE_TABLE_NAMES
 from src.features.event_features import DEFAULT_EVENT_BUILDERS, extract_primary_item_per_order
+from src.features.interaction_features import LogisticsInteractionBuilder
+
+DEFAULT_MART_BUILDERS: tuple[FeatureBuilder, ...] = (
+    *DEFAULT_EVENT_BUILDERS,
+    LogisticsInteractionBuilder(),
+)
 
 
 def load_staging_tables(staging_dir: Path) -> StagingTables:
@@ -161,7 +167,7 @@ def build_targets(spine: pd.DataFrame, tables: StagingTables) -> pd.DataFrame:
 
 def build_mart_from_staging_tables(
     tables: StagingTables,
-    builders: tuple[FeatureBuilder, ...] = DEFAULT_EVENT_BUILDERS,
+    builders: tuple[FeatureBuilder, ...] = DEFAULT_MART_BUILDERS,
 ) -> pd.DataFrame:
     """Assemble order-grain mart by executing modular FeatureBuilders and contract checks."""
     spine = build_order_spine(tables)
@@ -192,7 +198,7 @@ def build_mart_from_staging_tables(
     targets = build_targets(spine=spine, tables=tables)
     mart = mart.merge(targets, on="order_id", how="left", validate="1:1")
 
-    if builders == DEFAULT_EVENT_BUILDERS:
+    if builders == DEFAULT_MART_BUILDERS:
         ordered_cols = [col for col in FEATURE_GLOSSARY if col in mart.columns]
         mart = mart[ordered_cols]
         validate_mart_schema(mart, expected_rows=expected_rows)
@@ -206,7 +212,7 @@ def build_mart_from_staging_tables(
 def run_staging_to_mart(
     staging_dir: Path,
     mart_path: Path,
-    builders: tuple[FeatureBuilder, ...] = DEFAULT_EVENT_BUILDERS,
+    builders: tuple[FeatureBuilder, ...] = DEFAULT_MART_BUILDERS,
 ) -> pd.DataFrame:
     """Load staging Parquet files, assemble & contract-check mart, and persist to Parquet."""
     tables = load_staging_tables(staging_dir)

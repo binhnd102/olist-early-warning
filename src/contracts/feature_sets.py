@@ -52,6 +52,32 @@ T1_DELTA_FEATURES: tuple[str, ...] = (
 
 T1_BASE_FEATURES: tuple[str, ...] = (*T0_BASE_FEATURES, *T1_DELTA_FEATURES)
 
+# Phase-2 error-driven features (P1 transit/ETA ratios + P2 route corridor, P4 drop purchase_month)
+T0_V2_DELTA: tuple[str, ...] = (
+    "route_state_pair",
+    "km_per_promised_day",
+)
+T1_V2_DELTA: tuple[str, ...] = (
+    "km_per_remaining_day",
+    "dispatch_pct_of_eta",
+    "handoff_delay_pos_days",
+)
+
+T0_V2_FEATURES: tuple[str, ...] = (
+    *(f for f in T0_BASE_FEATURES if f != "purchase_month"),
+    *T0_V2_DELTA,
+)
+T1_V2_FEATURES: tuple[str, ...] = (
+    *T0_V2_FEATURES,
+    *T1_DELTA_FEATURES,
+    *T1_V2_DELTA,
+)
+T1_V2_WITH_MONTH_FEATURES: tuple[str, ...] = (
+    *T1_BASE_FEATURES,
+    *T0_V2_DELTA,
+    *T1_V2_DELTA,
+)
+
 
 def extract_feature_set(
     df: pd.DataFrame,

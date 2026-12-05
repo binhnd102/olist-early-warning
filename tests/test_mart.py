@@ -60,6 +60,9 @@ def test_staging_to_mart_preserves_exact_order_grain_and_computes_features(
     assert row_o1["payment_total_value"] == pytest.approx(230.5)
     assert bool(row_o1["has_voucher_payment"]) is True
     assert row_o1["seller_handoff_delay_days"] == pytest.approx(-1.84375, rel=1e-3)
+    assert row_o1["handoff_delay_pos_days"] == pytest.approx(0.0)
+    assert row_o1["route_state_pair"] == "SP->SP"
+    assert row_o1["dispatch_pct_of_eta"] > 0.0
     assert bool(row_o1["is_missing_carrier_handoff"]) is False
     assert row_o1["y_angry"] == 0
     assert row_o1["y_late"] == 0

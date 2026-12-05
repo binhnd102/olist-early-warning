@@ -1,0 +1,329 @@
+{
+  "experiment": "exp03_lgbm_t1_v2_with_month",
+  "model_family": "LGBMClassifier(n_estimators=104, cv_selected=True)",
+  "checkpoint": "t1_carrier_handoff",
+  "cohort_filter": "has_items == True",
+  "n_features": 38,
+  "features": [
+    "approval_lag_hours",
+    "promised_eta_days",
+    "purchase_hour",
+    "purchase_dayofweek",
+    "purchase_month",
+    "n_items",
+    "n_unique_products",
+    "n_sellers",
+    "is_multi_seller",
+    "total_price",
+    "total_freight",
+    "freight_to_price_ratio",
+    "max_product_weight_g",
+    "total_product_weight_g",
+    "max_product_volume_cm3",
+    "min_product_photos_qty",
+    "min_description_length",
+    "primary_category_en",
+    "payment_total_value",
+    "payment_max_installments",
+    "payment_n_methods",
+    "has_voucher_payment",
+    "primary_payment_type",
+    "customer_state",
+    "primary_seller_state",
+    "is_cross_state",
+    "is_same_zip_prefix",
+    "haversine_km",
+    "is_missing_carrier_handoff",
+    "seller_handoff_delay_days",
+    "carrier_dispatch_lag_days",
+    "is_late_handoff",
+    "remaining_eta_days",
+    "route_state_pair",
+    "km_per_promised_day",
+    "km_per_remaining_day",
+    "dispatch_pct_of_eta",
+    "handoff_delay_pos_days"
+  ],
+  "git_sha": "89bea61",
+  "train_cv": {
+    "n_splits": 5,
+    "roc_auc_mean": 0.6755,
+    "roc_auc_std": 0.0192,
+    "pr_auc_mean": 0.3562,
+    "pr_auc_std": 0.044,
+    "brier_mean": 0.1139,
+    "brier_std": 0.0209,
+    "p_at_05_mean": 0.5375,
+    "p_at_10_mean": 0.3957,
+    "p_at_20_mean": 0.2983,
+    "fold_metrics": [
+      {
+        "n_samples": 9800,
+        "n_positive": 1143,
+        "base_rate": 0.1166,
+        "pr_auc": 0.2853,
+        "roc_auc": 0.6447,
+        "brier_score": 0.0939,
+        "ece": 0.0131,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 194,
+            "precision": 0.3959,
+            "recall": 0.1697,
+            "lift": 3.3946,
+            "threshold": 0.2256
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 267,
+            "precision": 0.2724,
+            "recall": 0.2336,
+            "lift": 2.336,
+            "threshold": 0.1863
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 419,
+            "precision": 0.2138,
+            "recall": 0.3666,
+            "lift": 1.8329,
+            "threshold": 0.1519
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1141,
+        "base_rate": 0.1164,
+        "pr_auc": 0.3239,
+        "roc_auc": 0.6705,
+        "brier_score": 0.0916,
+        "ece": 0.0133,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 241,
+            "precision": 0.4918,
+            "recall": 0.2112,
+            "lift": 4.2244,
+            "threshold": 0.2185
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 327,
+            "precision": 0.3337,
+            "recall": 0.2866,
+            "lift": 2.8659,
+            "threshold": 0.175
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 468,
+            "precision": 0.2388,
+            "recall": 0.4102,
+            "lift": 2.0508,
+            "threshold": 0.1429
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1616,
+        "base_rate": 0.1649,
+        "pr_auc": 0.3964,
+        "roc_auc": 0.6903,
+        "brier_score": 0.1233,
+        "ece": 0.0371,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 308,
+            "precision": 0.6286,
+            "recall": 0.1906,
+            "lift": 3.8119,
+            "threshold": 0.2807
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 461,
+            "precision": 0.4704,
+            "recall": 0.2853,
+            "lift": 2.8527,
+            "threshold": 0.2049
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 676,
+            "precision": 0.3449,
+            "recall": 0.4183,
+            "lift": 2.0916,
+            "threshold": 0.1516
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1466,
+        "base_rate": 0.1496,
+        "pr_auc": 0.3851,
+        "roc_auc": 0.7008,
+        "brier_score": 0.1123,
+        "ece": 0.0095,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 282,
+            "precision": 0.5755,
+            "recall": 0.1924,
+            "lift": 3.8472,
+            "threshold": 0.3082
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 421,
+            "precision": 0.4296,
+            "recall": 0.2872,
+            "lift": 2.8718,
+            "threshold": 0.2298
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 652,
+            "precision": 0.3327,
+            "recall": 0.4447,
+            "lift": 2.2237,
+            "threshold": 0.173
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1900,
+        "base_rate": 0.1939,
+        "pr_auc": 0.3904,
+        "roc_auc": 0.6713,
+        "brier_score": 0.1484,
+        "ece": 0.0673,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 292,
+            "precision": 0.5959,
+            "recall": 0.1537,
+            "lift": 3.0737,
+            "threshold": 0.2491
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 463,
+            "precision": 0.4724,
+            "recall": 0.2437,
+            "lift": 2.4368,
+            "threshold": 0.1898
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 708,
+            "precision": 0.3612,
+            "recall": 0.3726,
+            "lift": 1.8632,
+            "threshold": 0.1507
+          }
+        }
+      }
+    ]
+  },
+  "val": {
+    "n_samples": 14122,
+    "n_positive": 2512,
+    "base_rate": 0.1779,
+    "pr_auc": 0.3747,
+    "roc_auc": 0.687,
+    "brier_score": 0.1355,
+    "ece": 0.0419,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 706,
+        "tp": 382,
+        "precision": 0.5411,
+        "recall": 0.1521,
+        "lift": 3.0418,
+        "threshold": 0.274
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 1412,
+        "tp": 599,
+        "precision": 0.4242,
+        "recall": 0.2385,
+        "lift": 2.3849,
+        "threshold": 0.2029
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 2824,
+        "tp": 1013,
+        "precision": 0.3587,
+        "recall": 0.4033,
+        "lift": 2.0166,
+        "threshold": 0.1622
+      }
+    }
+  },
+  "test": {
+    "n_samples": 25739,
+    "n_positive": 2820,
+    "base_rate": 0.1096,
+    "pr_auc": 0.3097,
+    "roc_auc": 0.6771,
+    "brier_score": 0.0879,
+    "ece": 0.0161,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 1287,
+        "tp": 585,
+        "precision": 0.4545,
+        "recall": 0.2074,
+        "lift": 4.1488,
+        "threshold": 0.2612
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 2574,
+        "tp": 840,
+        "precision": 0.3263,
+        "recall": 0.2979,
+        "lift": 2.9786,
+        "threshold": 0.1871
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 5148,
+        "tp": 1199,
+        "precision": 0.2329,
+        "recall": 0.4252,
+        "lift": 2.1258,
+        "threshold": 0.1411
+      }
+    }
+  },
+  "notes": "P1+P2 (keep purchase_month) | Top gain: dispatch_pct_of_eta (24.0%), route_state_pair (13.6%), n_items (9.5%), carrier_dispatch_lag_days (9.2%), handoff_delay_pos_days (8.5%), primary_category_en (7.4%)"
+}
