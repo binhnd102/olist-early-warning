@@ -274,6 +274,125 @@ def save_diagnostic_plot(
     plt.close(fig)
 
 
+TOP_CONTINUOUS_FEATURES: tuple[str, ...] = (
+    "carrier_dispatch_lag_days",
+    "total_freight",
+    "seller_handoff_delay_days",
+    "remaining_eta_days",
+    "payment_total_value",
+    "total_price",
+    "promised_eta_days",
+    "haversine_km",
+)
+
+
+def build_and_plot_univariate_top_features(
+    train_df: pd.DataFrame,
+    out_plot_path: Path,
+    out_bins_csv: Path,
+    features: tuple[str, ...] = TOP_CONTINUOUS_FEATURES,
+) -> pd.DataFrame:
+    """Plot overlaid y_angry=0/1 distributions + decile risk curves for top continuous features."""
+    scoped = train_df.loc[train_df["has_items"].astype(bool)].copy()
+    y = scoped["y_angry"].astype("int64")
+    base_pct = float(y.mean()) * 100.0
+
+    fig, axes = plt.subplots(2, 4, figsize=(16.5, 8.2))
+    bin_rows: list[dict[str, object]] = []
+
+    for ax, col in zip(axes.ravel(), features, strict=True):
+        s = scoped[col].astype("float64")
+        valid_mask = s.notna()
+        x_val = s.loc[valid_mask]
+        y_val = y.loc[valid_mask]
+
+        lo = float(x_val.quantile(0.01))
+        hi = float(x_val.quantile(0.99))
+        clipped = x_val.clip(lower=lo, upper=hi)
+
+        # Overlaid normalized distributions (y=0 vs y=1)
+        bins = np.linspace(lo, hi, 28)
+        ax.hist(
+            clipped.loc[y_val == 0],
+            bins=bins,
+            density=True,
+            alpha=0.42,
+            color="#64748b",
+            label="y_angry = 0",
+        )
+        ax.hist(
+            clipped.loc[y_val == 1],
+            bins=bins,
+            density=True,
+            alpha=0.52,
+            color="#dc2626",
+            label="y_angry = 1",
+        )
+
+        # Decile-binned y_angry rate curve on secondary y-axis
+        q_bins = pd.qcut(x_val, q=8, duplicates="drop")
+        grp = (
+            pd.DataFrame({"x": x_val, "y": y_val, "bin": q_bins})
+            .groupby("bin", observed=True)
+            .agg(
+                bin_median=("x", "median"),
+                n_orders=("y", "count"),
+                y_angry_pct=("y", lambda v: float(v.mean()) * 100.0),
+            )
+            .reset_index()
+        )
+        for _, row in grp.iterrows():
+            bin_rows.append(
+                {
+                    "feature": col,
+                    "checkpoint": FEATURE_GLOSSARY[col].checkpoint.value,
+                    "bin_range": str(row["bin"]),
+                    "bin_median": round(float(row["bin_median"]), 3),
+                    "n_orders": int(row["n_orders"]),
+                    "y_angry_pct": round(float(row["y_angry_pct"]), 2),
+                }
+            )
+
+        ax2 = ax.twinx()
+        plot_x = grp["bin_median"].clip(lower=lo, upper=hi)
+        ax2.plot(
+            plot_x,
+            grp["y_angry_pct"],
+            color="#0f172a",
+            marker="o",
+            markersize=3.8,
+            linewidth=1.8,
+            label="y_angry % (8-quantile)",
+        )
+        ax2.axhline(base_pct, color="#0f172a", linestyle=":", linewidth=1.0, alpha=0.6)
+        ax2.set_ylim(0.0, max(45.0, float(grp["y_angry_pct"].max()) * 1.18))
+        ax2.tick_params(axis="y", labelsize=8)
+
+        cp_tag = "T1" if FEATURE_GLOSSARY[col].checkpoint == Checkpoint.T1 else "T0"
+        ax.set_title(f"[{cp_tag}] {col}", fontsize=10, fontweight="bold")
+        ax.set_xlabel(f"p1..p99 ({lo:.1f} to {hi:.1f})", fontsize=8.5)
+        ax.tick_params(axis="both", labelsize=8)
+        ax.grid(axis="x", linestyle="--", alpha=0.25)
+
+    axes[0, 0].set_ylabel("Density", fontsize=9)
+    axes[1, 0].set_ylabel("Density", fontsize=9)
+    axes[0, 0].legend(loc="upper right", fontsize=7.5)
+    fig.suptitle(
+        f"Univariate Distributions (y_angry=0 vs 1) & Quantile Risk Curves "
+        f"(Train, has_items=True, base={base_pct:.1f}%)",
+        fontsize=12,
+        fontweight="bold",
+    )
+    fig.tight_layout()
+    out_plot_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_plot_path, dpi=150)
+    plt.close(fig)
+
+    bins_df = pd.DataFrame(bin_rows)
+    bins_df.to_csv(out_bins_csv, index=False)
+    return bins_df
+
+
 def main(argv: list[str] | None = None) -> None:
     """Run mart feature distribution and target-correlation diagnostics on Train split."""
     parser = argparse.ArgumentParser(description="Analyze mart feature distributions & signal.")
@@ -308,6 +427,11 @@ def main(argv: list[str] | None = None) -> None:
         base_angry_pct=base_angry_pct,
         out_path=args.out_dir / "mart_feature_analysis.png",
     )
+    bins_df = build_and_plot_univariate_top_features(
+        train_df=train_df,
+        out_plot_path=args.out_dir / "top_features_univariate.png",
+        out_bins_csv=args.out_dir / "top_features_univariate_bins.csv",
+    )
 
     print(
         f"[analysis] Train rows={len(train_df):,} | features={x_train.shape[1]} | "
@@ -340,7 +464,15 @@ def main(argv: list[str] | None = None) -> None:
             ["feature", "cramers_v_y_angry", "cramers_v_y_late"]
         ].to_string(index=False)
     )
-    print(f"\n[analysis] Saved CSVs & plot to {args.out_dir}")
+    print("\n--- TOP CONTINUOUS FEATURES: Q1 vs Q8 y_angry % (has_items=True) ---")
+    for feat, grp in bins_df.groupby("feature", sort=False):
+        q_lo = grp.iloc[0]
+        q_hi = grp.iloc[-1]
+        print(
+            f"  {feat:27s} | Q1 ({q_lo['bin_range']}): {q_lo['y_angry_pct']:5.2f}% "
+            f"-> Q8 ({q_hi['bin_range']}): {q_hi['y_angry_pct']:5.2f}%"
+        )
+    print(f"\n[analysis] Saved CSVs & plots to {args.out_dir}")
 
 
 if __name__ == "__main__":
