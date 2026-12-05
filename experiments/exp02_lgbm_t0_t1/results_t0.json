@@ -1,0 +1,115 @@
+{
+  "experiment": "exp02_lgbm_t0",
+  "model_family": "LGBMClassifier(best_iter=263)",
+  "checkpoint": "t0_approved",
+  "cohort_filter": "has_items == True",
+  "n_features": 28,
+  "features": [
+    "approval_lag_hours",
+    "promised_eta_days",
+    "purchase_hour",
+    "purchase_dayofweek",
+    "purchase_month",
+    "n_items",
+    "n_unique_products",
+    "n_sellers",
+    "is_multi_seller",
+    "total_price",
+    "total_freight",
+    "freight_to_price_ratio",
+    "max_product_weight_g",
+    "total_product_weight_g",
+    "max_product_volume_cm3",
+    "min_product_photos_qty",
+    "min_description_length",
+    "primary_category_en",
+    "payment_total_value",
+    "payment_max_installments",
+    "payment_n_methods",
+    "has_voucher_payment",
+    "primary_payment_type",
+    "customer_state",
+    "primary_seller_state",
+    "is_cross_state",
+    "is_same_zip_prefix",
+    "haversine_km"
+  ],
+  "git_sha": "c8f1d0e",
+  "val": {
+    "n_samples": 14122,
+    "n_positive": 2512,
+    "base_rate": 0.1779,
+    "pr_auc": 0.3005,
+    "roc_auc": 0.6454,
+    "brier_score": 0.1405,
+    "ece": 0.0319,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 706,
+        "tp": 294,
+        "precision": 0.4164,
+        "recall": 0.117,
+        "lift": 2.3411,
+        "threshold": 0.274
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 1412,
+        "tp": 513,
+        "precision": 0.3633,
+        "recall": 0.2042,
+        "lift": 2.0425,
+        "threshold": 0.2243
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 2824,
+        "tp": 889,
+        "precision": 0.3148,
+        "recall": 0.3539,
+        "lift": 1.7698,
+        "threshold": 0.1847
+      }
+    }
+  },
+  "test": {
+    "n_samples": 25739,
+    "n_positive": 2820,
+    "base_rate": 0.1096,
+    "pr_auc": 0.1843,
+    "roc_auc": 0.6015,
+    "brier_score": 0.0955,
+    "ece": 0.0168,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 1287,
+        "tp": 370,
+        "precision": 0.2875,
+        "recall": 0.1312,
+        "lift": 2.624,
+        "threshold": 0.2341
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 2574,
+        "tp": 579,
+        "precision": 0.2249,
+        "recall": 0.2053,
+        "lift": 2.0531,
+        "threshold": 0.1896
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 5148,
+        "tp": 924,
+        "precision": 0.1795,
+        "recall": 0.3277,
+        "lift": 1.6382,
+        "threshold": 0.1525
+      }
+    }
+  },
+  "notes": "Top gain: primary_category_en (13.8%), customer_state (10.6%), n_items (10.6%), purchase_month (8.2%), promised_eta_days (6.6%)"
+}
