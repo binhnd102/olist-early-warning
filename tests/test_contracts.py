@@ -14,6 +14,11 @@ from src.contracts.feature_glossary import (
     select_features,
     validate_mart_schema,
 )
+from src.contracts.feature_sets import (
+    T0_BASE_FEATURES,
+    T1_BASE_FEATURES,
+    extract_feature_set,
+)
 
 
 def test_glossary_excludes_empirical_bayes_features_by_default() -> None:
@@ -101,3 +106,30 @@ def test_validate_mart_schema_rejects_missing_columns() -> None:
     incomplete = pd.DataFrame({"order_id": ["o1"]})
     with pytest.raises(ContractViolationError, match="Missing registered mart column"):
         validate_mart_schema(incomplete, expected_rows=1)
+
+
+def test_explicit_feature_sets_are_registered_and_checkpoint_enforced() -> None:
+    assert "has_items" not in T0_BASE_FEATURES
+    assert len(T0_BASE_FEATURES) == 28
+    assert len(T1_BASE_FEATURES) == 33
+    for col in T0_BASE_FEATURES:
+        assert FEATURE_GLOSSARY[col].checkpoint == Checkpoint.T0
+
+    mini = pd.DataFrame(
+        {
+            "promised_eta_days": [10.0],
+            "seller_handoff_delay_days": [1.5],
+        }
+    )
+    with pytest.raises(LeakageViolationError, match="seller_handoff_delay_days"):
+        extract_feature_set(
+            mini,
+            features=("promised_eta_days", "seller_handoff_delay_days"),
+            max_checkpoint=Checkpoint.T0,
+        )
+    ok = extract_feature_set(
+        mini,
+        features=("promised_eta_days", "seller_handoff_delay_days"),
+        max_checkpoint=Checkpoint.T1,
+    )
+    assert list(ok.columns) == ["promised_eta_days", "seller_handoff_delay_days"]

@@ -22,7 +22,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.contracts.feature_glossary import FEATURE_GLOSSARY, Checkpoint, select_features
+from src.contracts.feature_glossary import FEATURE_GLOSSARY, Checkpoint
+from src.contracts.feature_sets import T0_BASE_FEATURES, extract_feature_set
 from src.data.splits import load_chronological_splits
 from src.evaluation.metrics import (
     ExperimentResult,
@@ -33,9 +34,13 @@ from src.evaluation.metrics import (
 
 
 def _prepare_t0_cohort(df: pd.DataFrame) -> tuple[pd.DataFrame, NDArray[np.int64]]:
-    """Filter to `has_items == True` and extract strictly T0 contract-verified features."""
+    """Filter to `has_items == True` and extract explicit T0 contract-verified features."""
     scoped = df.loc[df["has_items"].astype(bool)].reset_index(drop=True)
-    x_df = select_features(scoped, max_checkpoint=Checkpoint.T0).drop(columns=["has_items"])
+    x_df = extract_feature_set(
+        scoped,
+        features=T0_BASE_FEATURES,
+        max_checkpoint=Checkpoint.T0,
+    )
     for col in x_df.columns:
         if FEATURE_GLOSSARY[col].dtype == "bool":
             x_df[col] = x_df[col].astype("float64")
@@ -140,6 +145,7 @@ def main(argv: list[str] | None = None) -> None:
         "checkpoint": Checkpoint.T0.value,
         "cohort_filter": "has_items == True",
         "n_features": int(x_tr.shape[1]),
+        "features": list(T0_BASE_FEATURES),
         "git_sha": get_git_sha(),
         "val": lr_val,
         "test": lr_test,
