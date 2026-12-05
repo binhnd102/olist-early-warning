@@ -1,0 +1,85 @@
+{
+  "experiment": "exp01_logreg_t0",
+  "model_family": "LogisticRegression(C=1.0)",
+  "checkpoint": "t0_approved",
+  "cohort_filter": "has_items == True",
+  "n_features": 28,
+  "git_sha": "0ce85d8",
+  "val": {
+    "n_samples": 14122,
+    "n_positive": 2512,
+    "base_rate": 0.1779,
+    "pr_auc": 0.2809,
+    "roc_auc": 0.6308,
+    "brier_score": 0.1417,
+    "ece": 0.0287,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 706,
+        "tp": 276,
+        "precision": 0.3909,
+        "recall": 0.1099,
+        "lift": 2.1978,
+        "threshold": 0.2692
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 1412,
+        "tp": 459,
+        "precision": 0.3251,
+        "recall": 0.1827,
+        "lift": 1.8275,
+        "threshold": 0.2263
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 2824,
+        "tp": 854,
+        "precision": 0.3024,
+        "recall": 0.34,
+        "lift": 1.7001,
+        "threshold": 0.1849
+      }
+    }
+  },
+  "test": {
+    "n_samples": 25739,
+    "n_positive": 2820,
+    "base_rate": 0.1096,
+    "pr_auc": 0.1764,
+    "roc_auc": 0.587,
+    "brier_score": 0.0973,
+    "ece": 0.0328,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 1287,
+        "tp": 360,
+        "precision": 0.2797,
+        "recall": 0.1277,
+        "lift": 2.5531,
+        "threshold": 0.2557
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 2574,
+        "tp": 531,
+        "precision": 0.2063,
+        "recall": 0.1883,
+        "lift": 1.8829,
+        "threshold": 0.2131
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 5148,
+        "tp": 868,
+        "precision": 0.1686,
+        "recall": 0.3078,
+        "lift": 1.5389,
+        "threshold": 0.1724
+      }
+    }
+  },
+  "notes": "Stupid baseline (Dummy prior) Val ROC=0.5000, PR=0.1779, Brier=0.1471; Test ROC=0.5000, PR=0.1096."
+}
