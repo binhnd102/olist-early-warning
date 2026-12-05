@@ -266,6 +266,15 @@ _SPECS: tuple[FeatureSpec, ...] = (
         min_val=0.0,
         max_val=10000.0,
     ),
+    FeatureSpec("route_state_pair", Checkpoint.T0, FeaturePolicy.EVENT_TIME, "string", False),
+    FeatureSpec(
+        "km_per_promised_day",
+        Checkpoint.T0,
+        FeaturePolicy.EVENT_TIME,
+        "float64",
+        True,
+        min_val=0.0,
+    ),
     # --- T1: Carrier Handoff & Dispatch SLA ---
     FeatureSpec(
         "is_missing_carrier_handoff",
@@ -295,6 +304,29 @@ _SPECS: tuple[FeatureSpec, ...] = (
         FeaturePolicy.EVENT_TIME,
         "float64",
         False,
+    ),
+    FeatureSpec(
+        "km_per_remaining_day",
+        Checkpoint.T1,
+        FeaturePolicy.EVENT_TIME,
+        "float64",
+        True,
+        min_val=0.0,
+    ),
+    FeatureSpec(
+        "dispatch_pct_of_eta",
+        Checkpoint.T1,
+        FeaturePolicy.EVENT_TIME,
+        "float64",
+        True,
+    ),
+    FeatureSpec(
+        "handoff_delay_pos_days",
+        Checkpoint.T1,
+        FeaturePolicy.EVENT_TIME,
+        "float64",
+        True,
+        min_val=0.0,
     ),
     # --- T2_FORBIDDEN: Targets & Post-Outcome Labels ONLY ---
     FeatureSpec(
