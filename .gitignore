@@ -1,0 +1,46 @@
+# Data & raw archives (never commit)
+data/raw/*
+data/staging/*
+data/mart/*
+*.csv
+*.parquet
+*.zip
+brazilian-ecommerce/
+
+# Generated outputs (regenerated via Docker / scripts)
+output/*
+
+# Keep empty directory placeholders tracked
+!data/raw/.gitkeep
+!data/staging/.gitkeep
+!data/mart/.gitkeep
+!output/.gitkeep
+
+# Model artefacts
+*.pkl
+*.joblib
+*.txt.lgb
+
+# Secrets & credentials
+.env
+.env.*
+kaggle.json
+
+# Python / uv / tooling caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
