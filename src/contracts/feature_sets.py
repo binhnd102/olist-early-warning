@@ -78,6 +78,26 @@ T1_V2_WITH_MONTH_FEATURES: tuple[str, ...] = (
     *T1_V2_DELTA,
 )
 
+# Pruned sets: drop 8 zero/subsumed features (<0.3% gain in exp03) for simpler serving & SHAP
+PRUNED_OUT_FEATURES: frozenset[str] = frozenset(
+    {
+        "is_late_handoff",
+        "is_same_zip_prefix",
+        "has_voucher_payment",
+        "is_cross_state",
+        "payment_n_methods",
+        "primary_payment_type",
+        "payment_max_installments",
+        "purchase_dayofweek",
+    }
+)
+T0_PRUNED_FEATURES: tuple[str, ...] = tuple(
+    f for f in T0_V2_FEATURES if f not in PRUNED_OUT_FEATURES
+)
+T1_PRUNED_FEATURES: tuple[str, ...] = tuple(
+    f for f in T1_V2_FEATURES if f not in PRUNED_OUT_FEATURES
+)
+
 
 def extract_feature_set(
     df: pd.DataFrame,

@@ -16,7 +16,9 @@ from src.contracts.feature_glossary import (
 )
 from src.contracts.feature_sets import (
     T0_BASE_FEATURES,
+    T0_PRUNED_FEATURES,
     T1_BASE_FEATURES,
+    T1_PRUNED_FEATURES,
     extract_feature_set,
 )
 
@@ -112,6 +114,8 @@ def test_explicit_feature_sets_are_registered_and_checkpoint_enforced() -> None:
     assert "has_items" not in T0_BASE_FEATURES
     assert len(T0_BASE_FEATURES) == 28
     assert len(T1_BASE_FEATURES) == 33
+    assert len(T0_PRUNED_FEATURES) == 22
+    assert len(T1_PRUNED_FEATURES) == 29
     for col in T0_BASE_FEATURES:
         assert FEATURE_GLOSSARY[col].checkpoint == Checkpoint.T0
 
