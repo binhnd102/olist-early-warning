@@ -45,6 +45,7 @@ class ExperimentResult(TypedDict):
     checkpoint: str
     cohort_filter: str
     n_features: int
+    features: list[str]
     git_sha: str
     val: SplitMetrics
     test: SplitMetrics
