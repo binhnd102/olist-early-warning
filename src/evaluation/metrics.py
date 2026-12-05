@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import subprocess
-from typing import TypedDict
+from typing import TYPE_CHECKING, TypedDict
 
 import numpy as np
 from numpy.typing import NDArray
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from src.contracts.exceptions import ContractViolationError
+
+if TYPE_CHECKING:
+    from src.evaluation.temporal_cv import CVSummary
 
 
 class TopKMetrics(TypedDict):
@@ -47,6 +50,7 @@ class ExperimentResult(TypedDict):
     n_features: int
     features: list[str]
     git_sha: str
+    train_cv: CVSummary
     val: SplitMetrics
     test: SplitMetrics
     notes: str

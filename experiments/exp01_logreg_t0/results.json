@@ -34,7 +34,211 @@
     "is_same_zip_prefix",
     "haversine_km"
   ],
-  "git_sha": "2812796",
+  "git_sha": "68cf39a",
+  "train_cv": {
+    "n_splits": 5,
+    "roc_auc_mean": 0.6092,
+    "roc_auc_std": 0.0229,
+    "pr_auc_mean": 0.2342,
+    "pr_auc_std": 0.0552,
+    "brier_mean": 0.1238,
+    "brier_std": 0.0204,
+    "p_at_05_mean": 0.3306,
+    "p_at_10_mean": 0.2827,
+    "p_at_20_mean": 0.2402,
+    "fold_metrics": [
+      {
+        "n_samples": 9800,
+        "n_positive": 1143,
+        "base_rate": 0.1166,
+        "pr_auc": 0.1616,
+        "roc_auc": 0.5761,
+        "brier_score": 0.1037,
+        "ece": 0.0331,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 106,
+            "precision": 0.2163,
+            "recall": 0.0927,
+            "lift": 1.8548,
+            "threshold": 0.2515
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 180,
+            "precision": 0.1837,
+            "recall": 0.1575,
+            "lift": 1.5748,
+            "threshold": 0.2143
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 314,
+            "precision": 0.1602,
+            "recall": 0.2747,
+            "lift": 1.3736,
+            "threshold": 0.1827
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1141,
+        "base_rate": 0.1164,
+        "pr_auc": 0.1844,
+        "roc_auc": 0.5898,
+        "brier_score": 0.1009,
+        "ece": 0.0126,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 145,
+            "precision": 0.2959,
+            "recall": 0.1271,
+            "lift": 2.5416,
+            "threshold": 0.2164
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 223,
+            "precision": 0.2276,
+            "recall": 0.1954,
+            "lift": 1.9544,
+            "threshold": 0.1747
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 349,
+            "precision": 0.1781,
+            "recall": 0.3059,
+            "lift": 1.5294,
+            "threshold": 0.146
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1616,
+        "base_rate": 0.1649,
+        "pr_auc": 0.255,
+        "roc_auc": 0.6166,
+        "brier_score": 0.1366,
+        "ece": 0.051,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 175,
+            "precision": 0.3571,
+            "recall": 0.1083,
+            "lift": 2.1658,
+            "threshold": 0.1938
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 318,
+            "precision": 0.3245,
+            "recall": 0.1968,
+            "lift": 1.9678,
+            "threshold": 0.1585
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 524,
+            "precision": 0.2673,
+            "recall": 0.3243,
+            "lift": 1.6213,
+            "threshold": 0.1327
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1466,
+        "base_rate": 0.1496,
+        "pr_auc": 0.2544,
+        "roc_auc": 0.626,
+        "brier_score": 0.1227,
+        "ece": 0.011,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 172,
+            "precision": 0.351,
+            "recall": 0.1173,
+            "lift": 2.3465,
+            "threshold": 0.2367
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 296,
+            "precision": 0.302,
+            "recall": 0.2019,
+            "lift": 2.0191,
+            "threshold": 0.2004
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 509,
+            "precision": 0.2597,
+            "recall": 0.3472,
+            "lift": 1.736,
+            "threshold": 0.1677
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1900,
+        "base_rate": 0.1939,
+        "pr_auc": 0.3157,
+        "roc_auc": 0.6376,
+        "brier_score": 0.1551,
+        "ece": 0.0706,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 212,
+            "precision": 0.4327,
+            "recall": 0.1116,
+            "lift": 2.2316,
+            "threshold": 0.2072
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 368,
+            "precision": 0.3755,
+            "recall": 0.1937,
+            "lift": 1.9368,
+            "threshold": 0.1749
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 658,
+            "precision": 0.3357,
+            "recall": 0.3463,
+            "lift": 1.7316,
+            "threshold": 0.1488
+          }
+        }
+      }
+    ]
+  },
   "val": {
     "n_samples": 14122,
     "n_positive": 2512,
@@ -111,5 +315,5 @@
       }
     }
   },
-  "notes": "Stupid baseline (Dummy prior) Val ROC=0.5000, PR=0.1779, Brier=0.1471; Test ROC=0.5000, PR=0.1096."
+  "notes": "5-fold Train TimeSeriesSplit ROC=0.6092+/-0.0229, PR=0.2342+/-0.0552 | Dummy Val ROC=0.5000, Test ROC=0.5000."
 }
