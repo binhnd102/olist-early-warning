@@ -17,10 +17,12 @@ from src.contracts.protocols import FeatureBuilder, StagingTables
 from src.data.raw_to_staging import STAGE_TABLE_NAMES
 from src.features.event_features import DEFAULT_EVENT_BUILDERS, extract_primary_item_per_order
 from src.features.interaction_features import LogisticsInteractionBuilder
+from src.features.workload_features import LiveWorkloadSpikeBuilder
 
 DEFAULT_MART_BUILDERS: tuple[FeatureBuilder, ...] = (
     *DEFAULT_EVENT_BUILDERS,
     LogisticsInteractionBuilder(),
+    LiveWorkloadSpikeBuilder(),
 )
 
 

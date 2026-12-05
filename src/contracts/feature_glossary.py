@@ -275,6 +275,31 @@ _SPECS: tuple[FeatureSpec, ...] = (
         True,
         min_val=0.0,
     ),
+    # --- T0: Live Seller Workload Spikes (strictly < t) ---
+    FeatureSpec(
+        "seller_orders_prev_24h",
+        Checkpoint.T0,
+        FeaturePolicy.LIVE_SPIKE,
+        "int64",
+        False,
+        min_val=0.0,
+    ),
+    FeatureSpec(
+        "seller_orders_prev_7d",
+        Checkpoint.T0,
+        FeaturePolicy.LIVE_SPIKE,
+        "int64",
+        False,
+        min_val=0.0,
+    ),
+    FeatureSpec(
+        "seller_open_orders_at_t0",
+        Checkpoint.T0,
+        FeaturePolicy.LIVE_SPIKE,
+        "int64",
+        False,
+        min_val=0.0,
+    ),
     # --- T1: Carrier Handoff & Dispatch SLA ---
     FeatureSpec(
         "is_missing_carrier_handoff",
