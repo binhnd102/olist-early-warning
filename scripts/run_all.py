@@ -27,10 +27,10 @@ def verify_raw_data(raw_dir: Path) -> list[Path]:
 
 
 def main() -> None:
-    """Verify raw dataset setup (end-to-end pipeline stages to be wired next)."""
-    raw_dir = Path("data/raw")
-    files = verify_raw_data(raw_dir)
-    print(f"[scaffold] Verified all {len(files)} raw Olist CSVs in {raw_dir}.")
+    """Run currently implemented pipeline stages."""
+    from scripts.run_staging import main as run_staging_main
+
+    run_staging_main([])
 
 
 if __name__ == "__main__":
