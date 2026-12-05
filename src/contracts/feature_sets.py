@@ -98,6 +98,14 @@ T1_PRUNED_FEATURES: tuple[str, ...] = tuple(
     f for f in T1_V2_FEATURES if f not in PRUNED_OUT_FEATURES
 )
 
+LIVE_SPIKE_FEATURES: tuple[str, ...] = (
+    "seller_orders_prev_24h",
+    "seller_orders_prev_7d",
+    "seller_open_orders_at_t0",
+)
+T0_PRUNED_SPIKE_FEATURES: tuple[str, ...] = (*T0_PRUNED_FEATURES, *LIVE_SPIKE_FEATURES)
+T1_PRUNED_SPIKE_FEATURES: tuple[str, ...] = (*T1_PRUNED_FEATURES, *LIVE_SPIKE_FEATURES)
+
 
 def extract_feature_set(
     df: pd.DataFrame,

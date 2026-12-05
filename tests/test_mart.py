@@ -63,6 +63,9 @@ def test_staging_to_mart_preserves_exact_order_grain_and_computes_features(
     assert row_o1["handoff_delay_pos_days"] == pytest.approx(0.0)
     assert row_o1["route_state_pair"] == "SP->SP"
     assert row_o1["dispatch_pct_of_eta"] > 0.0
+    assert row_o1["seller_orders_prev_24h"] == 0
+    assert row_o1["seller_orders_prev_7d"] == 0
+    assert row_o1["seller_open_orders_at_t0"] == 0
     assert bool(row_o1["is_missing_carrier_handoff"]) is False
     assert row_o1["y_angry"] == 0
     assert row_o1["y_late"] == 0
@@ -113,3 +116,35 @@ def test_custom_feature_builder_fails_loud_on_grain_explosion(tmp_path: Path) ->
 
     with pytest.raises(GrainMismatchError, match="broken_builder"):
         build_mart_from_staging_tables(staging, builders=(BrokenExplodingBuilder(),))
+
+
+def test_live_workload_spike_builder_enforces_strict_less_than_t_boundary(tmp_path: Path) -> None:
+    """Verify seller_orders_prev_24h/7d and open backlog never count future or shipped orders."""
+    from src.features.workload_features import LiveWorkloadSpikeBuilder
+
+    _, staging = _build_mini_staging(tmp_path)
+    spine = pd.DataFrame(
+        {
+            "order_id": ["a1", "a2", "a3"],
+            "primary_seller_id": ["s1", "s1", "s1"],
+            "order_purchase_timestamp": pd.to_datetime(
+                ["2018-03-01 10:00:00", "2018-03-01 20:00:00", "2018-03-05 10:00:00"]
+            ),
+        }
+    )
+    orders_mini = pd.DataFrame(
+        {
+            "order_id": ["a1", "a2", "a3"],
+            # a1 ships on Mar 02 (still open at a2 on Mar 01 20:00, already shipped by a3 on Mar 05)
+            "order_delivered_carrier_date": pd.to_datetime(
+                pd.Series(["2018-03-02 12:00:00", None, None])
+            ),
+        }
+    )
+    tables = replace(staging, orders=orders_mini)
+    out = LiveWorkloadSpikeBuilder().build(spine=spine, tables=tables)
+
+    assert list(out["seller_orders_prev_24h"]) == [0, 1, 0]
+    assert list(out["seller_orders_prev_7d"]) == [0, 1, 2]
+    # At a2: a1 is unshipped (open=1). At a3: a1 shipped, a2 still unshipped (open=1).
+    assert list(out["seller_open_orders_at_t0"]) == [0, 1, 1]
