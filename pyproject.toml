@@ -53,5 +53,5 @@ disallow_untyped_defs = true
 files = ["src", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["lightgbm.*", "shap.*", "sklearn.*", "matplotlib.*"]
+module = ["lightgbm.*", "shap.*", "sklearn.*", "matplotlib.*", "scipy.*"]
 ignore_missing_imports = true
