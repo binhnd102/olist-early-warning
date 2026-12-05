@@ -42,7 +42,7 @@ src = ["src", "scripts", "tests", "analysis", "experiments"]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["src", "scripts"]
+known-first-party = ["src", "scripts", "experiments", "analysis"]
 
 [tool.mypy]
 python_version = "3.12"
