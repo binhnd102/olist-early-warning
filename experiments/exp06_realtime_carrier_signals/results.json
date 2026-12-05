@@ -1,0 +1,328 @@
+{
+  "experiment": "exp06_realtime_carrier_tuned_t1",
+  "model_family": "LGBMClassifier(tuned, n_estimators=192, cv_selected=True)",
+  "checkpoint": "t1_carrier_handoff",
+  "cohort_filter": "has_items == True",
+  "n_features": 37,
+  "features": [
+    "approval_lag_hours",
+    "promised_eta_days",
+    "purchase_hour",
+    "n_items",
+    "n_unique_products",
+    "n_sellers",
+    "is_multi_seller",
+    "total_price",
+    "total_freight",
+    "freight_to_price_ratio",
+    "max_product_weight_g",
+    "total_product_weight_g",
+    "max_product_volume_cm3",
+    "min_product_photos_qty",
+    "min_description_length",
+    "primary_category_en",
+    "payment_total_value",
+    "customer_state",
+    "primary_seller_state",
+    "haversine_km",
+    "route_state_pair",
+    "km_per_promised_day",
+    "is_missing_carrier_handoff",
+    "seller_handoff_delay_days",
+    "carrier_dispatch_lag_days",
+    "remaining_eta_days",
+    "km_per_remaining_day",
+    "dispatch_pct_of_eta",
+    "handoff_delay_pos_days",
+    "seller_orders_prev_24h",
+    "seller_orders_prev_7d",
+    "seller_open_orders_at_t0",
+    "route_recent_30d_late_rate",
+    "dest_state_recent_30d_late_rate",
+    "expected_delay_days",
+    "dest_state_overdue_backlog",
+    "seller_recent_30d_late_handoff"
+  ],
+  "git_sha": "2c9baac",
+  "train_cv": {
+    "n_splits": 5,
+    "roc_auc_mean": 0.6792,
+    "roc_auc_std": 0.0215,
+    "pr_auc_mean": 0.3602,
+    "pr_auc_std": 0.0494,
+    "brier_mean": 0.1128,
+    "brier_std": 0.0191,
+    "p_at_05_mean": 0.5359,
+    "p_at_10_mean": 0.3982,
+    "p_at_20_mean": 0.3061,
+    "fold_metrics": [
+      {
+        "n_samples": 9800,
+        "n_positive": 1143,
+        "base_rate": 0.1166,
+        "pr_auc": 0.282,
+        "roc_auc": 0.6408,
+        "brier_score": 0.0941,
+        "ece": 0.0206,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 192,
+            "precision": 0.3918,
+            "recall": 0.168,
+            "lift": 3.3596,
+            "threshold": 0.2204
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 264,
+            "precision": 0.2694,
+            "recall": 0.231,
+            "lift": 2.3097,
+            "threshold": 0.1886
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 398,
+            "precision": 0.2031,
+            "recall": 0.3482,
+            "lift": 1.741,
+            "threshold": 0.1577
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1141,
+        "base_rate": 0.1164,
+        "pr_auc": 0.3246,
+        "roc_auc": 0.6714,
+        "brier_score": 0.0915,
+        "ece": 0.0088,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 234,
+            "precision": 0.4776,
+            "recall": 0.2051,
+            "lift": 4.1017,
+            "threshold": 0.2226
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 322,
+            "precision": 0.3286,
+            "recall": 0.2822,
+            "lift": 2.8221,
+            "threshold": 0.1794
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 477,
+            "precision": 0.2434,
+            "recall": 0.4181,
+            "lift": 2.0903,
+            "threshold": 0.1454
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1616,
+        "base_rate": 0.1649,
+        "pr_auc": 0.3977,
+        "roc_auc": 0.6964,
+        "brier_score": 0.1232,
+        "ece": 0.0328,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 310,
+            "precision": 0.6327,
+            "recall": 0.1918,
+            "lift": 3.8366,
+            "threshold": 0.2649
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 455,
+            "precision": 0.4643,
+            "recall": 0.2816,
+            "lift": 2.8156,
+            "threshold": 0.1997
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 686,
+            "precision": 0.35,
+            "recall": 0.4245,
+            "lift": 2.1225,
+            "threshold": 0.1547
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1466,
+        "base_rate": 0.1496,
+        "pr_auc": 0.3827,
+        "roc_auc": 0.6989,
+        "brier_score": 0.112,
+        "ece": 0.0093,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 275,
+            "precision": 0.5612,
+            "recall": 0.1876,
+            "lift": 3.7517,
+            "threshold": 0.3381
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 426,
+            "precision": 0.4347,
+            "recall": 0.2906,
+            "lift": 2.9059,
+            "threshold": 0.2653
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 654,
+            "precision": 0.3337,
+            "recall": 0.4461,
+            "lift": 2.2306,
+            "threshold": 0.1936
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1900,
+        "base_rate": 0.1939,
+        "pr_auc": 0.414,
+        "roc_auc": 0.6885,
+        "brier_score": 0.1431,
+        "ece": 0.0511,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 302,
+            "precision": 0.6163,
+            "recall": 0.1589,
+            "lift": 3.1789,
+            "threshold": 0.3285
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 484,
+            "precision": 0.4939,
+            "recall": 0.2547,
+            "lift": 2.5474,
+            "threshold": 0.2527
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 785,
+            "precision": 0.4005,
+            "recall": 0.4132,
+            "lift": 2.0658,
+            "threshold": 0.186
+          }
+        }
+      }
+    ]
+  },
+  "val": {
+    "n_samples": 14122,
+    "n_positive": 2512,
+    "base_rate": 0.1779,
+    "pr_auc": 0.3913,
+    "roc_auc": 0.6988,
+    "brier_score": 0.1319,
+    "ece": 0.0233,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 706,
+        "tp": 397,
+        "precision": 0.5623,
+        "recall": 0.158,
+        "lift": 3.1613,
+        "threshold": 0.3503
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 1412,
+        "tp": 653,
+        "precision": 0.4625,
+        "recall": 0.26,
+        "lift": 2.5999,
+        "threshold": 0.2658
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 2824,
+        "tp": 1057,
+        "precision": 0.3743,
+        "recall": 0.4208,
+        "lift": 2.1042,
+        "threshold": 0.2005
+      }
+    }
+  },
+  "test": {
+    "n_samples": 25739,
+    "n_positive": 2820,
+    "base_rate": 0.1096,
+    "pr_auc": 0.3109,
+    "roc_auc": 0.6787,
+    "brier_score": 0.0888,
+    "ece": 0.0309,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 1287,
+        "tp": 591,
+        "precision": 0.4592,
+        "recall": 0.2096,
+        "lift": 4.1913,
+        "threshold": 0.3169
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 2574,
+        "tp": 840,
+        "precision": 0.3263,
+        "recall": 0.2979,
+        "lift": 2.9786,
+        "threshold": 0.2351
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 5148,
+        "tp": 1202,
+        "precision": 0.2335,
+        "recall": 0.4262,
+        "lift": 2.1311,
+        "threshold": 0.1718
+      }
+    }
+  },
+  "notes": "5 real-time (<t1) carrier/depot signals | Head-1 y_late Val ROC=0.7981 | Top gain: dispatch_pct_of_eta (16.9%), route_state_pair (13.6%), handoff_delay_pos_days (12.9%), carrier_dispatch_lag_days (9.0%), n_items (8.5%), primary_category_en (6.8%)"
+}
