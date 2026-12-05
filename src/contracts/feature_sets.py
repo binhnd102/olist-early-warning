@@ -106,6 +106,19 @@ LIVE_SPIKE_FEATURES: tuple[str, ...] = (
 T0_PRUNED_SPIKE_FEATURES: tuple[str, ...] = (*T0_PRUNED_FEATURES, *LIVE_SPIKE_FEATURES)
 T1_PRUNED_SPIKE_FEATURES: tuple[str, ...] = (*T1_PRUNED_FEATURES, *LIVE_SPIKE_FEATURES)
 
+# Round-2 light prune: drop 4 redundant columns (<0.35% gain in exp06) -> 28 base + 5 carrier = 33
+ROUND2_PRUNED_OUT: frozenset[str] = frozenset(
+    {
+        "primary_seller_state",
+        "is_multi_seller",
+        "purchase_hour",
+        "total_product_weight_g",
+    }
+)
+T1_ROUND2_PRUNED_BASE: tuple[str, ...] = tuple(
+    f for f in T1_PRUNED_SPIKE_FEATURES if f not in ROUND2_PRUNED_OUT
+)
+
 
 def extract_feature_set(
     df: pd.DataFrame,

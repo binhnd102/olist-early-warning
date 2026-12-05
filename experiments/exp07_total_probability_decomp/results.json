@@ -1,0 +1,324 @@
+{
+  "experiment": "exp07_total_prob_decomp_t1",
+  "model_family": "TotalProb3HeadLGBM(n_est=128/58/106, cv_selected=True)",
+  "checkpoint": "t1_carrier_handoff",
+  "cohort_filter": "has_items == True",
+  "n_features": 33,
+  "features": [
+    "approval_lag_hours",
+    "promised_eta_days",
+    "n_items",
+    "n_unique_products",
+    "n_sellers",
+    "total_price",
+    "total_freight",
+    "freight_to_price_ratio",
+    "max_product_weight_g",
+    "max_product_volume_cm3",
+    "min_product_photos_qty",
+    "min_description_length",
+    "primary_category_en",
+    "payment_total_value",
+    "customer_state",
+    "haversine_km",
+    "route_state_pair",
+    "km_per_promised_day",
+    "is_missing_carrier_handoff",
+    "seller_handoff_delay_days",
+    "carrier_dispatch_lag_days",
+    "remaining_eta_days",
+    "km_per_remaining_day",
+    "dispatch_pct_of_eta",
+    "handoff_delay_pos_days",
+    "seller_orders_prev_24h",
+    "seller_orders_prev_7d",
+    "seller_open_orders_at_t0",
+    "route_recent_30d_late_rate",
+    "dest_state_recent_30d_late_rate",
+    "expected_delay_days",
+    "dest_state_overdue_backlog",
+    "seller_recent_30d_late_handoff"
+  ],
+  "git_sha": "c321e9b",
+  "train_cv": {
+    "n_splits": 5,
+    "roc_auc_mean": 0.6795,
+    "roc_auc_std": 0.0216,
+    "pr_auc_mean": 0.3634,
+    "pr_auc_std": 0.0486,
+    "brier_mean": 0.1127,
+    "brier_std": 0.0191,
+    "p_at_05_mean": 0.5449,
+    "p_at_10_mean": 0.4071,
+    "p_at_20_mean": 0.3063,
+    "fold_metrics": [
+      {
+        "n_samples": 9800,
+        "n_positive": 1143,
+        "base_rate": 0.1166,
+        "pr_auc": 0.2842,
+        "roc_auc": 0.64,
+        "brier_score": 0.094,
+        "ece": 0.0211,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 192,
+            "precision": 0.3918,
+            "recall": 0.168,
+            "lift": 3.3596,
+            "threshold": 0.2152
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 281,
+            "precision": 0.2867,
+            "recall": 0.2458,
+            "lift": 2.4584,
+            "threshold": 0.1832
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 405,
+            "precision": 0.2066,
+            "recall": 0.3543,
+            "lift": 1.7717,
+            "threshold": 0.1553
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1141,
+        "base_rate": 0.1164,
+        "pr_auc": 0.3321,
+        "roc_auc": 0.6733,
+        "brier_score": 0.0914,
+        "ece": 0.0129,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 241,
+            "precision": 0.4918,
+            "recall": 0.2112,
+            "lift": 4.2244,
+            "threshold": 0.2302
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 337,
+            "precision": 0.3439,
+            "recall": 0.2954,
+            "lift": 2.9535,
+            "threshold": 0.1851
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 476,
+            "precision": 0.2429,
+            "recall": 0.4172,
+            "lift": 2.0859,
+            "threshold": 0.1445
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1616,
+        "base_rate": 0.1649,
+        "pr_auc": 0.3968,
+        "roc_auc": 0.694,
+        "brier_score": 0.1231,
+        "ece": 0.0324,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 310,
+            "precision": 0.6327,
+            "recall": 0.1918,
+            "lift": 3.8366,
+            "threshold": 0.2904
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 468,
+            "precision": 0.4776,
+            "recall": 0.2896,
+            "lift": 2.896,
+            "threshold": 0.2128
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 671,
+            "precision": 0.3423,
+            "recall": 0.4152,
+            "lift": 2.0761,
+            "threshold": 0.1602
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1466,
+        "base_rate": 0.1496,
+        "pr_auc": 0.3868,
+        "roc_auc": 0.6996,
+        "brier_score": 0.112,
+        "ece": 0.0073,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 280,
+            "precision": 0.5714,
+            "recall": 0.191,
+            "lift": 3.8199,
+            "threshold": 0.3411
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 418,
+            "precision": 0.4265,
+            "recall": 0.2851,
+            "lift": 2.8513,
+            "threshold": 0.257
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 656,
+            "precision": 0.3347,
+            "recall": 0.4475,
+            "lift": 2.2374,
+            "threshold": 0.1875
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1900,
+        "base_rate": 0.1939,
+        "pr_auc": 0.4172,
+        "roc_auc": 0.6905,
+        "brier_score": 0.143,
+        "ece": 0.0508,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 312,
+            "precision": 0.6367,
+            "recall": 0.1642,
+            "lift": 3.2842,
+            "threshold": 0.3243
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 491,
+            "precision": 0.501,
+            "recall": 0.2584,
+            "lift": 2.5842,
+            "threshold": 0.2502
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 794,
+            "precision": 0.4051,
+            "recall": 0.4179,
+            "lift": 2.0895,
+            "threshold": 0.1853
+          }
+        }
+      }
+    ]
+  },
+  "val": {
+    "n_samples": 14122,
+    "n_positive": 2512,
+    "base_rate": 0.1779,
+    "pr_auc": 0.393,
+    "roc_auc": 0.7066,
+    "brier_score": 0.1315,
+    "ece": 0.0226,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 706,
+        "tp": 399,
+        "precision": 0.5652,
+        "recall": 0.1588,
+        "lift": 3.1772,
+        "threshold": 0.3637
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 1412,
+        "tp": 643,
+        "precision": 0.4554,
+        "recall": 0.256,
+        "lift": 2.5601,
+        "threshold": 0.2675
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 2824,
+        "tp": 1052,
+        "precision": 0.3725,
+        "recall": 0.4188,
+        "lift": 2.0942,
+        "threshold": 0.2011
+      }
+    }
+  },
+  "test": {
+    "n_samples": 25739,
+    "n_positive": 2820,
+    "base_rate": 0.1096,
+    "pr_auc": 0.3102,
+    "roc_auc": 0.6785,
+    "brier_score": 0.0893,
+    "ece": 0.0348,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 1287,
+        "tp": 577,
+        "precision": 0.4483,
+        "recall": 0.2046,
+        "lift": 4.092,
+        "threshold": 0.3276
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 2574,
+        "tp": 847,
+        "precision": 0.3291,
+        "recall": 0.3004,
+        "lift": 3.0034,
+        "threshold": 0.2412
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 5148,
+        "tp": 1203,
+        "precision": 0.2337,
+        "recall": 0.4266,
+        "lift": 2.1329,
+        "threshold": 0.1741
+      }
+    }
+  },
+  "notes": "Pruned 33 feat | Direct Val ROC=0.6973, Product P(a|l)*P(l) Val ROC=0.6579, 50/50 Ensemble Val ROC=0.7044, Test ROC=0.6805"
+}
