@@ -1,0 +1,324 @@
+{
+  "experiment": "exp10_star_and_complaint_heads",
+  "model_family": "5StarLGBM(n=69) + 7LabelComplaintMLP + 3StateTotalProb",
+  "checkpoint": "t1_carrier_handoff",
+  "cohort_filter": "has_items == True",
+  "n_features": 33,
+  "features": [
+    "approval_lag_hours",
+    "promised_eta_days",
+    "n_items",
+    "n_unique_products",
+    "n_sellers",
+    "total_price",
+    "total_freight",
+    "freight_to_price_ratio",
+    "max_product_weight_g",
+    "max_product_volume_cm3",
+    "min_product_photos_qty",
+    "min_description_length",
+    "primary_category_en",
+    "payment_total_value",
+    "customer_state",
+    "haversine_km",
+    "route_state_pair",
+    "km_per_promised_day",
+    "is_missing_carrier_handoff",
+    "seller_handoff_delay_days",
+    "carrier_dispatch_lag_days",
+    "remaining_eta_days",
+    "km_per_remaining_day",
+    "dispatch_pct_of_eta",
+    "handoff_delay_pos_days",
+    "seller_orders_prev_24h",
+    "seller_orders_prev_7d",
+    "seller_open_orders_at_t0",
+    "route_recent_30d_late_rate",
+    "dest_state_recent_30d_late_rate",
+    "expected_delay_days",
+    "dest_state_overdue_backlog",
+    "seller_recent_30d_late_handoff"
+  ],
+  "git_sha": "b4ac6e6",
+  "train_cv": {
+    "n_splits": 5,
+    "roc_auc_mean": 0.6789,
+    "roc_auc_std": 0.0208,
+    "pr_auc_mean": 0.3596,
+    "pr_auc_std": 0.0504,
+    "brier_mean": 0.1136,
+    "brier_std": 0.0192,
+    "p_at_05_mean": 0.5327,
+    "p_at_10_mean": 0.4029,
+    "p_at_20_mean": 0.3051,
+    "fold_metrics": [
+      {
+        "n_samples": 9800,
+        "n_positive": 1143,
+        "base_rate": 0.1166,
+        "pr_auc": 0.2778,
+        "roc_auc": 0.6421,
+        "brier_score": 0.0948,
+        "ece": 0.0264,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 193,
+            "precision": 0.3939,
+            "recall": 0.1689,
+            "lift": 3.3771,
+            "threshold": 0.2051
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 268,
+            "precision": 0.2735,
+            "recall": 0.2345,
+            "lift": 2.3447,
+            "threshold": 0.1794
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 407,
+            "precision": 0.2077,
+            "recall": 0.3561,
+            "lift": 1.7804,
+            "threshold": 0.1557
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1141,
+        "base_rate": 0.1164,
+        "pr_auc": 0.3263,
+        "roc_auc": 0.671,
+        "brier_score": 0.0925,
+        "ece": 0.0177,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 234,
+            "precision": 0.4776,
+            "recall": 0.2051,
+            "lift": 4.1017,
+            "threshold": 0.1939
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 329,
+            "precision": 0.3357,
+            "recall": 0.2883,
+            "lift": 2.8834,
+            "threshold": 0.1665
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 471,
+            "precision": 0.2403,
+            "recall": 0.4128,
+            "lift": 2.064,
+            "threshold": 0.1409
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1616,
+        "base_rate": 0.1649,
+        "pr_auc": 0.3977,
+        "roc_auc": 0.6959,
+        "brier_score": 0.1235,
+        "ece": 0.0341,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 303,
+            "precision": 0.6184,
+            "recall": 0.1875,
+            "lift": 3.75,
+            "threshold": 0.2682
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 468,
+            "precision": 0.4776,
+            "recall": 0.2896,
+            "lift": 2.896,
+            "threshold": 0.1964
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 674,
+            "precision": 0.3439,
+            "recall": 0.4171,
+            "lift": 2.0854,
+            "threshold": 0.1518
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1466,
+        "base_rate": 0.1496,
+        "pr_auc": 0.3829,
+        "roc_auc": 0.6987,
+        "brier_score": 0.1128,
+        "ece": 0.0128,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 269,
+            "precision": 0.549,
+            "recall": 0.1835,
+            "lift": 3.6698,
+            "threshold": 0.2994
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 421,
+            "precision": 0.4296,
+            "recall": 0.2872,
+            "lift": 2.8718,
+            "threshold": 0.2348
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 650,
+            "precision": 0.3316,
+            "recall": 0.4434,
+            "lift": 2.2169,
+            "threshold": 0.1784
+          }
+        }
+      },
+      {
+        "n_samples": 9800,
+        "n_positive": 1900,
+        "base_rate": 0.1939,
+        "pr_auc": 0.4135,
+        "roc_auc": 0.687,
+        "brier_score": 0.1444,
+        "ece": 0.0528,
+        "top_k": {
+          "k05": {
+            "k_frac": 0.05,
+            "n_flagged": 490,
+            "tp": 306,
+            "precision": 0.6245,
+            "recall": 0.1611,
+            "lift": 3.2211,
+            "threshold": 0.2881
+          },
+          "k10": {
+            "k_frac": 0.1,
+            "n_flagged": 980,
+            "tp": 488,
+            "precision": 0.498,
+            "recall": 0.2568,
+            "lift": 2.5684,
+            "threshold": 0.2286
+          },
+          "k20": {
+            "k_frac": 0.2,
+            "n_flagged": 1960,
+            "tp": 788,
+            "precision": 0.402,
+            "recall": 0.4147,
+            "lift": 2.0737,
+            "threshold": 0.177
+          }
+        }
+      }
+    ]
+  },
+  "val": {
+    "n_samples": 14122,
+    "n_positive": 2512,
+    "base_rate": 0.1779,
+    "pr_auc": 0.387,
+    "roc_auc": 0.6964,
+    "brier_score": 0.133,
+    "ece": 0.0304,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 706,
+        "tp": 399,
+        "precision": 0.5652,
+        "recall": 0.1588,
+        "lift": 3.1772,
+        "threshold": 0.3229
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 1412,
+        "tp": 665,
+        "precision": 0.471,
+        "recall": 0.2647,
+        "lift": 2.6477,
+        "threshold": 0.2412
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 2824,
+        "tp": 1023,
+        "precision": 0.3623,
+        "recall": 0.4072,
+        "lift": 2.0365,
+        "threshold": 0.19
+      }
+    }
+  },
+  "test": {
+    "n_samples": 25739,
+    "n_positive": 2820,
+    "base_rate": 0.1096,
+    "pr_auc": 0.3111,
+    "roc_auc": 0.6773,
+    "brier_score": 0.0889,
+    "ece": 0.0336,
+    "top_k": {
+      "k05": {
+        "k_frac": 0.05,
+        "n_flagged": 1287,
+        "tp": 591,
+        "precision": 0.4592,
+        "recall": 0.2096,
+        "lift": 4.1913,
+        "threshold": 0.2848
+      },
+      "k10": {
+        "k_frac": 0.1,
+        "n_flagged": 2574,
+        "tp": 857,
+        "precision": 0.3329,
+        "recall": 0.3039,
+        "lift": 3.0389,
+        "threshold": 0.2209
+      },
+      "k20": {
+        "k_frac": 0.2,
+        "n_flagged": 5148,
+        "tp": 1204,
+        "precision": 0.2339,
+        "recall": 0.427,
+        "lift": 2.1347,
+        "threshold": 0.1666
+      }
+    }
+  },
+  "notes": "Train complaint counts: delivery=2041, missing_wrong=963, quality_defect=782 | 7-Label MLP Val ROC=0.6808, PR=0.3643 | 50/30/20 Ensemble Val ROC=0.7033, PR=0.3915 | Test ROC=0.6799, PR=0.3141"
+}
