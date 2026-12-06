@@ -8,7 +8,7 @@ End-to-end, leakage-free machine learning pipeline predicting bad customer exper
 - **Operational checkpoints (zero `T2` leakage):**
   - **`T0` (Order Approved, ~10d runway):** Checkout timing, basket/SKU attributes, route corridor, and strictly `< t` live seller workload spikes (`25` features).
   - **`T1` (Carrier Handoff or `shipping_limit_date` expiry, ~5d runway):** Adds handoff SLA ratios and 30-day rolling real-time corridor/depot congestion (`33` features, strictly `delivered_customer_date < t1`).
-  - **`T2_FORBIDDEN`:** `order_delivered_customer_date`, `order_status`, and all review columns are blocked from `X` by code ([feature_glossary.py](file:///d:/GFG/src/contracts/feature_glossary.py)) and verified via **Wipe-Out Parity** ([test_mart.py](file:///d:/GFG/tests/test_mart.py)) and `< t1` temporal-parity tests ([test_carrier_congestion.py](file:///d:/GFG/tests/test_carrier_congestion.py)).
+  - **`T2_FORBIDDEN`:** `order_delivered_customer_date`, `order_status`, and all review columns are blocked from `X` by code ([feature_glossary.py](src/contracts/feature_glossary.py)) and verified via **Wipe-Out Parity** ([test_mart.py](tests/test_mart.py)) and `< t1` temporal-parity tests ([test_carrier_congestion.py](tests/test_carrier_congestion.py)).
 - **Survivorship & retrospective-artifact audit:** All order statuses are preserved in `mart_orders.parquet` (`99,441` rows). Exploratory diagnostics revealed that `~1%` of orders with `has_items == False` have a `99.5%` angry rate because Olist retroactively deletes `order_items` rows on canceled/unavailable orders — modeling is explicitly scoped to `has_items == True` (`98,666` orders) to prevent `T0` cheating.
 - **Strict chronological validation:** `Train` (`2016-09`..`2018-02`, `58,805` rows, 5-fold expanding-window `TimeSeriesSplit` inside Train for `n_estimators` selection) -> untouched `Val` (`Mar–Apr 2018`, `14,122`, `17.8%` angry) -> untouched `Holdout Test` (`May–Oct 2018`, `25,739`, `11.0%` angry).
 
@@ -36,7 +36,7 @@ End-to-end, leakage-free machine learning pipeline predicting bad customer exper
 
 ## 3. How to Run (< 30s on Laptop CPU)
 
-Place the 9 raw Olist CSVs in `data/raw/` (downloaded from Kaggle `olistbr/brazilian-ecommerce`).
+Place the 9 raw Olist CSVs in `data/raw/` or `data/` (downloaded from Kaggle `olistbr/brazilian-ecommerce`).
 
 ### Single-Command Docker Execution (`-> output/`)
 ```bash
@@ -47,7 +47,7 @@ docker compose up --build
 ```bash
 uv sync
 uv run python -m scripts.run_all      # staging -> mart -> splits -> 2-stage cascade, SHAP, plots -> output/
-uv run pytest                         # 35+ TDD tests (contracts, grain, Wipe-Out & <t1 parity, cascade)
+uv run pytest                         # 41 TDD tests (contracts, grain, Wipe-Out & <t1 parity, cascade, Docker)
 uv run mypy --strict src scripts tests
 uv run ruff check .
 ```
@@ -59,4 +59,4 @@ uv run ruff check .
 - `sample_ops_alerts.csv` — top flagged Holdout Test orders with logistics/quality split, top-3 TreeSHAP drivers, and prescribed Ops action
 
 ### Next Steps
-See [BACKLOG.md](file:///d:/GFG/BACKLOG.md) (continuous `delay_days` Huber regression head, online A/B pilot instrumentation, and automated weekly calibration drift alerting).
+See [BACKLOG.md](BACKLOG.md) (continuous `delay_days` Huber regression head, online A/B pilot instrumentation, and automated weekly calibration drift alerting).
