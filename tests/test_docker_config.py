@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.run_all import verify_raw_data
+from scripts.run_all import EXPECTED_RAW_CSVS, resolve_raw_dir, verify_raw_data
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,3 +38,21 @@ def test_dockerignore_excludes_heavy_local_artefacts() -> None:
 def test_verify_raw_data_fails_loud_on_empty_dir(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="Missing 9 raw CSV"):
         verify_raw_data(tmp_path)
+
+
+def test_resolve_raw_dir_prefers_data_raw_and_falls_back_to_data_root(tmp_path: Path) -> None:
+    # 1. Empty root fails loud
+    with pytest.raises(FileNotFoundError, match="Missing 9 raw CSV"):
+        resolve_raw_dir(tmp_path)
+
+    # 2. CSVs placed directly in data/ (per brief Page 2) are accepted
+    for name in EXPECTED_RAW_CSVS:
+        (tmp_path / name).write_text("col\n1\n", encoding="utf-8")
+    assert resolve_raw_dir(tmp_path) == tmp_path
+
+    # 3. CSVs in data/raw/ take precedence when present
+    raw_sub = tmp_path / "raw"
+    raw_sub.mkdir()
+    for name in EXPECTED_RAW_CSVS:
+        (raw_sub / name).write_text("col\n1\n", encoding="utf-8")
+    assert resolve_raw_dir(tmp_path) == raw_sub
