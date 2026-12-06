@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appendix · Walkthrough Q&amp;A — Olist Early-Warning Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --foreground: #0f172a;
+      --card: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-2: #0284c7;
+      --chart-3: #7c3aed;
+      --code-foreground: #0f172a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #111827;
+        --card-border: #1e293b;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --chart-2: #38bdf8;
+        --chart-3: #a78bfa;
+        --code-foreground: #e2e8f0;
+      }
+    }
+    :root[data-theme="dark"] {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --card-border: #1e293b;
+      --border: #334155;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-2: #38bdf8;
+      --chart-3: #a78bfa;
+      --code-foreground: #e2e8f0;
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Top Utility Bar (Matches Main Studio) -->
+  <div class="sticky top-0 z-20 backdrop-blur border-b border-[var(--border)] bg-[var(--background)]/90">
+    <div class="max-w-4xl mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="index.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">← Main Studio</a>
+        <span class="text-[var(--border)]">/</span>
+        <span class="font-semibold" style="color:var(--primary)">Appendix · Walkthrough Q&amp;A</span>
+        <span class="text-[var(--border)]">·</span>
+        <a href="#q1-features" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q1 Features</a>
+        <a href="#q2-heads-ensemble" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q2 Heads &amp; Quality vs Delivery</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://github.com/binhnd102/olist-early-warning" target="_blank" rel="noopener"
+           class="px-2.5 py-1 rounded-full border border-[var(--border)] hover:border-[var(--primary)] font-mono transition">
+          GitHub Repo ↗
+        </a>
+        <button onclick="toggleTheme()" title="Toggle light/dark theme"
+                class="px-2.5 py-1 rounded-full border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+          🌓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="px-6 py-12 space-y-14">
+
+    <!-- Header -->
+    <header class="max-w-3xl mx-auto space-y-3">
+      <div class="text-xs font-mono uppercase tracking-widest" style="color:var(--primary)">
+        Appendix · 30-Minute Live Walkthrough Q&amp;A
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+        Anticipated Deep-Dive Questions &amp; Exact Answers
+      </h1>
+      <p class="text-base leading-relaxed text-[var(--muted-foreground)]">
+        Technical backup for the main studio: exact feature sets, why each head exists inside the 50/30/20 ensemble, the Law of Total Probability math, and how the router separates <strong>Delivery-Driven</strong> vs. <strong>Quality-Driven</strong> alerts before the package ever arrives.
+      </p>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- Q1: FEATURES USED & DROPPED                                         -->
+    <!-- =================================================================== -->
+    <section id="q1-features" class="max-w-3xl mx-auto pt-8 border-t border-[var(--border)] space-y-5">
+      <div class="space-y-1.5">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">Question 1 · Feature Engineering &amp; Leakage Guardrails</div>
+        <h2 class="text-2xl font-bold tracking-tight">
+          Which exact features are used at T0 (25) vs. T1 (33), and what did you deliberately drop?
+        </h2>
+      </div>
+
+      <p class="text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+        Every feature is governed by an explicit frozen allowlist in <code class="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--code-foreground)]">src/contracts/feature_sets.py</code> and verified at runtime against <code class="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--code-foreground)]">FEATURE_GLOSSARY</code> (zero <code class="font-mono">T2</code> columns can ever enter <code class="font-mono">X</code>). Use the filter below to inspect each group:
+      </p>
+
+      <!-- Interactive Feature Filter -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs" id="feat-tabs">
+        <button onclick="setFeatTab('t0')"     id="ft-t0"     class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">Stage 1 · T0 (25)</button>
+        <button onclick="setFeatTab('t1')"     id="ft-t1"     class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">Stage 2 · T1 Handoff (+7)</button>
+        <button onclick="setFeatTab('carr')"   id="ft-carr"   class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">30d Carrier Signals (+5)</button>
+        <button onclick="setFeatTab('pruned')" id="ft-pruned" class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">Deliberately Dropped (12 + EB)</button>
+      </div>
+
+      <div id="feat-panel" class="space-y-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- Q2: EACH HEAD, TOTAL PROBABILITY, ENSEMBLE & QUALITY VS DELIVERY    -->
+    <!-- =================================================================== -->
+    <section id="q2-heads-ensemble" class="max-w-3xl mx-auto pt-8 border-t border-[var(--border)] space-y-6">
+      <div class="space-y-1.5">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">Question 2 · Model Architecture &amp; Reason-Code Routing</div>
+        <h2 class="text-2xl font-bold tracking-tight">
+          How do each head, Law of Total Probability, and the 50/30/20 ensemble work — and how do we know if a flag is Quality vs. Delivery?
+        </h2>
+      </div>
+
+      <!-- Part A: Every Head Explained -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold">A. Why 3 Complementary Heads at T1 (Plus T0 Bootstrap)?</h3>
+        <p class="text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+          All production model heads live in <code class="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--code-foreground)]">src/models/heads.py</code> and are orchestrated by <code class="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--code-foreground)]">src/models/cascade.py</code>. Each head was promoted only after beating the prior milestone on 5-fold expanding-window Train CV:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">Stage 1 (T0) · 5-Bootstrap LGBM</span>
+              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)">exp02 + exp05</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Trains 5 bootstrap LightGBMs on 25 T0 features and outputs <code class="font-mono">LCB = p̂_T0 − 1.64·std_T0</code>. Orders with high uncertainty automatically defer to T1 instead of burning early-warning precision.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">Head 1 (50%) · 3-State TotalProb LGBM</span>
+              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)">exp08</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Predicts 3 delivery states (<code class="font-mono">OnTime</code>, <code class="font-mono">Mild 1–5d</code>, <code class="font-mono">Severe &gt;5d/Undeliv</code>) + 3 conditional angry heads. Recombines via Law of Total Probability and unlocks the <strong>Logistics vs. Quality risk share</strong>.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">Head 2 (30%) · 5-Star Ordinal LGBM</span>
+              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--chart-2) 18%,transparent);color:var(--chart-2)">exp10</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Learns the full 5-class star distribution (<code class="font-mono">1★..5★</code>) instead of collapsing <code class="font-mono">3★</code> and <code class="font-mono">5★</code> into one binary zero, then outputs <code class="font-mono">P(1★) + P(2★)</code> for sharper top-5% ranking.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">Head 3 (20%) · 7-Label Complaint MLP</span>
+              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--chart-3) 18%,transparent);color:var(--chart-3)">exp09 + exp10</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Shared-trunk neural net (<code class="font-mono">128→64</code>) trained on 4 outcome labels + 3 Portuguese complaint topics (<em>delivery</em>, <em>missing/wrong</em>, <em>quality defect</em>) strictly as <strong>training-only</strong> targets. Adds non-tree model diversity.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs font-mono leading-relaxed">
+          <div class="text-[var(--muted-foreground)] mb-1 uppercase text-[10px]">Final T1 Blend (Calibrated via Val Isotonic Regression)</div>
+          <div>P_T1_raw = 0.50 · P_3State_TotalProb + 0.30 · (P(1★) + P(2★)) + 0.20 · P_MLP_7Label</div>
+          <div class="text-[var(--muted-foreground)] mt-1">Holdout Test lift: P@5% = 47.2% (4.30×) · P@10% = 33.5% (3.06×) · PR-AUC = 0.3141 (best of all 10 experiments)</div>
+        </div>
+      </div>
+
+      <!-- Part B: Law of Total Probability & Quality vs Delivery Flag -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold">B. Law of Total Probability: How We Know If a Flag Is Delivery vs. Quality</h3>
+        <p class="text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+          Because Head 1 explicitly decomposes total angry risk across the 3 mutually exclusive delivery outcomes, every flagged order splits cleanly into a <strong>Logistics Term (L)</strong> and an <strong>On-Time Quality Term (Q)</strong> — computed <em>before</em> delivery using only T1 features:
+        </p>
+
+        <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] font-mono text-xs space-y-2 overflow-x-auto">
+          <div><strong style="color:var(--warning)">L (Logistics Term)</strong> = P(MildLate)·P(angry | MildLate) + P(SevereLate)·P(angry | SevereLate)</div>
+          <div><strong style="color:var(--chart-3)">Q (Quality Term)</strong>   = P(OnTime)·P(angry | OnTime)</div>
+          <div class="pt-1 border-t border-[var(--border)]">
+            <strong>P(angry)</strong> = L + Q &nbsp;&nbsp;|&nbsp;&nbsp; <strong>logistics_risk_share</strong> = L / (L + Q)
+          </div>
+        </div>
+
+        <ul class="space-y-2 pl-5 list-disc text-[14.5px] leading-relaxed text-[var(--muted-foreground)]">
+          <li><strong class="text-[var(--foreground)]">Delivery-Driven (<code class="font-mono">logistics_risk_share ≥ 55%</code>):</strong> Most of the order's risk comes from <code class="font-mono">L</code> (predicted mild/severe lateness). Playbook → <em>Escalate carrier &amp; send proactive ETA update</em>.</li>
+          <li><strong class="text-[var(--foreground)]">Quality-Driven (<code class="font-mono">logistics_risk_share &lt; 55%</code>):</strong> The order crossed the alert threshold <code class="font-mono">p*</code> even though <code class="font-mono">P(OnTime)</code> is high — meaning the conditional <code class="font-mono">P(angry | OnTime)</code> head (trained solely on historical on-time orders: multi-item carts, sparse photos, high freight/price, rushed seller backlog) is driving the alert. Playbook → <em>Do not expedite shipping; audit seller/SKU quality &amp; schedule post-delivery check-in</em>.</li>
+        </ul>
+
+        <!-- Interactive Quality vs Delivery Simulator -->
+        <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-bold">Interactive Check: Watch the 55% Quality vs. Delivery Router Flip</div>
+            <div class="flex gap-1.5 text-xs">
+              <button onclick="loadPreset('delivery')" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">Preset: Late Corridor</button>
+              <button onclick="loadPreset('quality')"  class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">Preset: On-Time Quality Risk</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <label class="space-y-1 block">
+              <div class="flex justify-between"><span>P(Mild Late)</span><span id="lbl-pm" class="font-mono font-bold"></span></div>
+              <input id="sl-pm" type="range" min="0" max="45" value="22" oninput="calcSplit()" class="w-full accent-[var(--primary)]" />
+              <div class="text-[11px] text-[var(--muted-foreground)]">Cond. angry rate ≈ 31%</div>
+            </label>
+            <label class="space-y-1 block">
+              <div class="flex justify-between"><span>P(Severe Late)</span><span id="lbl-ps" class="font-mono font-bold"></span></div>
+              <input id="sl-ps" type="range" min="0" max="55" value="28" oninput="calcSplit()" class="w-full accent-[var(--primary)]" />
+              <div class="text-[11px] text-[var(--muted-foreground)]">Cond. angry rate ≈ 77%</div>
+            </label>
+            <label class="space-y-1 block">
+              <div class="flex justify-between"><span>P(angry | OnTime)</span><span id="lbl-qa" class="font-mono font-bold"></span></div>
+              <input id="sl-qa" type="range" min="5" max="45" value="11" oninput="calcSplit()" class="w-full accent-[var(--primary)]" />
+              <div class="text-[11px] text-[var(--muted-foreground)]">P(OnTime) = <span id="lbl-po" class="font-mono"></span></div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Total P(angry) = L + Q</div>
+              <div id="out-tot" class="text-lg font-mono font-bold mt-0.5"></div>
+            </div>
+            <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Logistics Share L / (L+Q)</div>
+              <div id="out-share" class="text-lg font-mono font-bold mt-0.5"></div>
+            </div>
+            <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Prescribed Ops Flag</div>
+              <div id="out-route" class="font-bold mt-1 leading-snug"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Note for Adding More Q&A -->
+    <section class="max-w-3xl mx-auto pt-6 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span>Source of truth: <code class="font-mono">src/contracts/feature_sets.py</code> · <code class="font-mono">src/models/heads.py</code> · <code class="font-mono">src/evaluation/capacity_elbow.py</code></span>
+      <a href="index.html" class="font-medium hover:underline" style="color:var(--primary)">← Back to Main Studio</a>
+    </section>
+
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const cur = root.getAttribute("data-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+      root.setAttribute("data-theme", next);
+    }
+
+    // Q1 Feature Explorer
+    const FEAT_GROUPS = {
+      t0: {
+        summary: "Stage 1 (T0, Order Approved · ~10d runway) uses 25 strictly pre-handoff features (21 of which also feed T1 after Round-2 pruning).",
+        groups: [
+          { name: "Timing & Promised Window (3)", cols: ["approval_lag_hours", "promised_eta_days", "purchase_hour*"] },
+          { name: "Cart, SKU & Listing Quality (11)", cols: ["n_items", "n_unique_products", "n_sellers", "is_multi_seller*", "total_price", "total_freight", "freight_to_price_ratio", "max_product_weight_g", "total_product_weight_g*", "max_product_volume_cm3", "min_product_photos_qty", "min_description_length", "primary_category_en"] },
+          { name: "Payment & Geography (6)", cols: ["payment_total_value", "customer_state", "primary_seller_state*", "haversine_km", "route_state_pair", "km_per_promised_day"] },
+          { name: "Live Seller Workload Spikes (< t, 3)", cols: ["seller_orders_prev_24h", "seller_orders_prev_7d", "seller_open_orders_at_t0"] }
+        ],
+        note: "*4 columns (purchase_hour, is_multi_seller, total_product_weight_g, primary_seller_state) are kept at T0 and pruned at T1 Round-2 (<0.35% gain once handoff & carrier signals arrive)."
+      },
+      t1: {
+        summary: "Stage 2 (T1, Carrier Handoff / Deadline · ~5d runway) adds 7 direct dispatch & SLA-pressure signals on top of the 21 retained T0 base features (= 28 base T1 features).",
+        groups: [
+          { name: "Core Carrier Handoff Events (4)", cols: ["is_missing_carrier_handoff", "seller_handoff_delay_days", "carrier_dispatch_lag_days", "remaining_eta_days"] },
+          { name: "Error-Driven Transit & SLA Ratios (exp03, 3)", cols: ["km_per_remaining_day", "dispatch_pct_of_eta", "handoff_delay_pos_days"] }
+        ],
+        note: "Why ratios matter: a +2d handoff delay is harmless when 14 days remain, but catastrophic when only 3 days remain on a 2,000 km SP→BA route."
+      },
+      carr: {
+        summary: "Added in exp06 (+5 features → 33 total T1 features). Strictly computed using only historical deliveries with delivered_customer_date < t1 (verified by test_carrier_congestion.py).",
+        groups: [
+          { name: "30-Day Rolling Corridor & Depot Congestion (5)", cols: ["route_recent_30d_late_rate", "dest_state_recent_30d_late_rate", "expected_delay_days", "dest_state_overdue_backlog", "seller_recent_30d_late_handoff"] }
+        ],
+        note: "Adapts immediately to external shocks like the Feb–Apr 2018 Correios strike and recovers cleanly in May–Oct 2018 without stale memory."
+      },
+      pruned: {
+        summary: "12 low-signal/redundant features were pruned across exp04 & exp07, and all-time cumulative Empirical Bayes priors were explicitly rejected in exp05b.",
+        groups: [
+          { name: "Dropped in exp04 (<0.3% gain, 8)", cols: ["is_late_handoff", "is_same_zip_prefix", "has_voucher_payment", "is_cross_state", "payment_n_methods", "primary_payment_type", "payment_max_installments", "purchase_dayofweek"] },
+          { name: "Dropped in exp07 (subsumed at T1, 4)", cols: ["primary_seller_state", "is_multi_seller", "purchase_hour", "total_product_weight_g"] },
+          { name: "Rejected in exp05b (Regime-Drift Trap)", cols: ["seller_eb_bad_alltime (degraded Holdout Test P@5%: 45.8% → 43.9%)"] }
+        ],
+        note: "Also dropped purchase_month in exp03 so the model cannot overfit calendar seasonality across the 2018 strike regime shift."
+      }
+    };
+
+    let curFeatTab = "t0";
+    function setFeatTab(k) {
+      curFeatTab = k;
+      ["t0", "t1", "carr", "pruned"].forEach(id => {
+        const b = document.getElementById("ft-" + id);
+        const on = id === k;
+        b.style.background = on ? "var(--primary)" : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+        b.style.borderColor = on ? "transparent" : "var(--border)";
+      });
+      const g = FEAT_GROUPS[k];
+      document.getElementById("feat-panel").innerHTML = `
+        <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-3.5 text-xs">
+          <div class="text-[13.5px] leading-relaxed">${g.summary}</div>
+          <div class="space-y-3">
+            ${g.groups.map(gr => `
+              <div class="space-y-1.5">
+                <div class="font-semibold text-[var(--muted-foreground)]">${gr.name}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${gr.cols.map(c => `<code class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">${c}</code>`).join("")}
+                </div>
+              </div>`).join("")}
+          </div>
+          <div class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">${g.note}</div>
+        </div>`;
+    }
+
+    // Q2 Interactive Quality vs Delivery Split
+    function loadPreset(kind) {
+      if (kind === "delivery") {
+        document.getElementById("sl-pm").value = 22;
+        document.getElementById("sl-ps").value = 28;
+        document.getElementById("sl-qa").value = 11;
+      } else {
+        document.getElementById("sl-pm").value = 8;
+        document.getElementById("sl-ps").value = 4;
+        document.getElementById("sl-qa").value = 34;
+      }
+      calcSplit();
+    }
+
+    function calcSplit() {
+      const pm = Number(document.getElementById("sl-pm").value) / 100;
+      const ps = Number(document.getElementById("sl-ps").value) / 100;
+      const po = Math.max(0, 1 - pm - ps);
+      const qa = Number(document.getElementById("sl-qa").value) / 100;
+
+      const L = pm * 0.314 + ps * 0.770;
+      const Q = po * qa;
+      const tot = Math.min(1, L + Q);
+      const share = tot > 1e-6 ? L / tot : 0.5;
+
+      document.getElementById("lbl-pm").textContent = Math.round(pm * 100) + "%";
+      document.getElementById("lbl-ps").textContent = Math.round(ps * 100) + "%";
+      document.getElementById("lbl-qa").textContent = Math.round(qa * 100) + "%";
+      document.getElementById("lbl-po").textContent = Math.round(po * 100) + "%";
+
+      document.getElementById("out-tot").textContent = (tot * 100).toFixed(1) + "%";
+      const shEl = document.getElementById("out-share");
+      shEl.textContent = (share * 100).toFixed(0) + "%";
+      shEl.style.color = share >= 0.55 ? "var(--warning)" : "var(--chart-3)";
+
+      const rt = document.getElementById("out-route");
+      if (share >= 0.55) {
+        rt.textContent = "Delivery-Driven (≥55%) → Escalate carrier & send proactive ETA update.";
+        rt.style.color = "var(--warning)";
+      } else {
+        rt.textContent = "Quality-Driven (<55%) → Do NOT expedite shipping; audit seller/SKU quality.";
+        rt.style.color = "var(--chart-3)";
+      }
+    }
+
+    setFeatTab("t0");
+    calcSplit();
+  </script>
+</body>
+</html>
