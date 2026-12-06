@@ -2,6 +2,8 @@
 
 End-to-end, leakage-free machine learning pipeline predicting bad customer experiences (`review_score <= 2` or `canceled`/`unavailable`) **5–10 days before delivery** using a **2-Stage (`T0 -> T1`) Cascade**.
 
+> **Interactive Walkthrough Studio (GitHub Pages):** https://binhnd102.github.io/olist-early-warning/ — visual framing, 9-to-1 data DAG, capacity-elbow simulator, and live inference compute flowchart (`docs/index.html`).
+
 ---
 
 ## 1. Problem Framing & Leakage Guardrails
