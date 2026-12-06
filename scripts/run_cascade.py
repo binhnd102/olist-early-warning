@@ -18,7 +18,7 @@ from src.evaluation.capacity_elbow import (
 )
 from src.evaluation.metrics import evaluate_predictions, get_git_sha
 from src.evaluation.plots import plot_calibration_reliability, plot_capacity_elbow_curve
-from src.models.cascade import train_and_score_cascade
+from src.models.cascade import save_cascade_artifact, train_and_score_cascade
 from src.models.predict import (
     build_order_predictions,
     predictions_to_dataframe,
@@ -205,9 +205,16 @@ def main(argv: list[str] | None = None) -> None:
     (args.out_dir / "ops_inference_examples.md").write_text(
         "\n".join(md_lines) + "\n", encoding="utf-8"
     )
+    model_path = save_cascade_artifact(
+        bundle.artifact,
+        policies=tuple(policies),
+        path=args.out_dir / "models" / "cascade_bundle.joblib",
+    )
+    model_mb = model_path.stat().st_size / (1024 * 1024)
     elapsed = time.perf_counter() - t0_clock
 
     print(f"[cascade] Finished full 2-stage cascade + plots + SHAP in {elapsed:.2f}s:")
+    print(f"  - Saved model bundle: {model_path} ({model_mb:.2f} MB)")
     print(
         f"  - T0 Bootstrap Val/Test ROC: {m_t0_val['roc_auc']:.4f} / {m_t0_test['roc_auc']:.4f}"
     )

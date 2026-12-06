@@ -55,6 +55,7 @@ uv run ruff check .
 ```
 
 ### Key Outputs Written to `output/`
+- `models/cascade_bundle.joblib` — serialized 2-stage cascade bundle (5 T0 bootstrap models, T1 50/30/20 heads, Val Isotonic calibrators, frozen 3-tier policies, and TreeSHAP surrogate)
 - `operating_menu.{csv,md}` — 3-row Holdout Test & Val Operating Menu (Conservative 5% · Recommended 10% · Aggressive 20%)
 - `cascade_metrics.json` & `experiment_summary.{csv,md}` — full 3-layer metrics across all 10 experiments
 - `capacity_elbow_curve.png`, `calibration_reliability.png`, `shap_summary.png`

@@ -11,14 +11,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
+import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 from sklearn.isotonic import IsotonicRegression
+from sklearn.pipeline import Pipeline
 
 from src.contracts.feature_glossary import FEATURE_GLOSSARY, Checkpoint
 from src.contracts.feature_sets import (
@@ -26,6 +28,7 @@ from src.contracts.feature_sets import (
     T1_ROUND2_PRUNED_BASE,
     extract_feature_set,
 )
+from src.evaluation.capacity_elbow import CascadePolicy
 from src.features.carrier_congestion import (
     REALTIME_CARRIER_COLS,
     attach_realtime_carrier_to_splits,
@@ -63,6 +66,23 @@ class CascadePredictions:
 
 
 @dataclass(frozen=True, slots=True)
+class CascadeModelArtifact:
+    """Serializable production bundle of all fitted 2-stage cascade heads & calibrators."""
+
+    t0_models: tuple[lgb.LGBMClassifier, ...]
+    t0_feature_names: tuple[str, ...]
+    t1_severity_model: lgb.LGBMClassifier
+    t1_conditional_models: tuple[lgb.LGBMClassifier, lgb.LGBMClassifier, lgb.LGBMClassifier]
+    t1_5star_model: lgb.LGBMClassifier
+    t1_mlp_pipeline: Pipeline
+    t1_shap_model: lgb.LGBMClassifier
+    t1_feature_names: tuple[str, ...]
+    iso_t0: IsotonicRegression
+    iso_t1: IsotonicRegression
+    policies: tuple[CascadePolicy, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class TrainedCascadeBundle:
     """Trained models, validation & test predictions, and SHAP-ready T1 frames."""
 
@@ -71,6 +91,28 @@ class TrainedCascadeBundle:
     t1_shap_model: lgb.LGBMClassifier
     x_test_t1_lgb: pd.DataFrame
     t1_feature_names: tuple[str, ...]
+    artifact: CascadeModelArtifact
+
+
+def save_cascade_artifact(
+    artifact: CascadeModelArtifact,
+    policies: tuple[CascadePolicy, ...],
+    path: Path,
+) -> Path:
+    """Attach frozen Val policies and persist the full 2-stage model bundle via joblib."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with_policies = replace(artifact, policies=policies)
+    joblib.dump(with_policies, path, compress=3)
+    return path
+
+
+def load_cascade_artifact(path: Path) -> CascadeModelArtifact:
+    """Load a persisted `CascadeModelArtifact` bundle from disk and verify its type."""
+    loaded = joblib.load(path)
+    if not isinstance(loaded, CascadeModelArtifact):
+        msg = f"Expected CascadeModelArtifact in {path}, got {type(loaded).__name__}"
+        raise TypeError(msg)
+    return loaded
 
 
 def _fit_t0_bootstrap_ensemble(
@@ -86,11 +128,13 @@ def _fit_t0_bootstrap_ensemble(
     NDArray[np.float64],
     NDArray[np.float64],
     NDArray[np.float64],
+    tuple[lgb.LGBMClassifier, ...],
 ]:
-    """Train 5 bootstrap-resampled T0 LightGBMs -> (mean, std) on Val and Test."""
+    """Train 5 bootstrap-resampled T0 LightGBMs -> (mean, std) on Val/Test + fitted models."""
     n = len(x_tr)
     va_preds = np.zeros((n_models, len(x_va)), dtype=np.float64)
     te_preds = np.zeros((n_models, len(x_te)), dtype=np.float64)
+    models: list[lgb.LGBMClassifier] = []
 
     for b in range(n_models):
         rng = np.random.default_rng(100 + b)
@@ -100,12 +144,14 @@ def _fit_t0_bootstrap_ensemble(
         m.fit(x_tr.iloc[boot_idx], y_tr[boot_idx], categorical_feature=cat_cols)
         va_preds[b] = np.asarray(m.predict_proba(x_va), dtype=np.float64)[:, 1]
         te_preds[b] = np.asarray(m.predict_proba(x_te), dtype=np.float64)[:, 1]
+        models.append(m)
 
     return (
         va_preds.mean(axis=0),
         va_preds.std(axis=0, ddof=0),
         te_preds.mean(axis=0),
         te_preds.std(axis=0, ddof=0),
+        tuple(models),
     )
 
 
@@ -138,7 +184,7 @@ def train_and_score_cascade(
         ),
         cats_t0,
     )
-    p_va_t0_raw, std_va_t0, p_te_t0_raw, std_te_t0 = _fit_t0_bootstrap_ensemble(
+    p_va_t0_raw, std_va_t0, p_te_t0_raw, std_te_t0, t0_models = _fit_t0_bootstrap_ensemble(
         x_tr_t0, y_tr_a, x_va_t0, x_te_t0, cats_t0, n_models=5, n_estimators=94
     )
 
@@ -179,12 +225,14 @@ def train_and_score_cascade(
 
     va_terms: list[NDArray[np.float64]] = []
     te_terms: list[NDArray[np.float64]] = []
+    cond_models: list[lgb.LGBMClassifier] = []
     for cls_id, n_est in ((0, 106), (1, 21), (2, 47)):
         m_cls = s_tr == cls_id
         hm = make_small_head_lgbm(n_est) if cls_id == 1 else make_binary_lgbm(n_est)
         hm.fit(x_tr_t1.loc[m_cls], y_tr_a[m_cls], categorical_feature=cats_t1)
         va_terms.append(np.asarray(hm.predict_proba(x_va_t1), dtype=np.float64)[:, 1])
         te_terms.append(np.asarray(hm.predict_proba(x_te_t1), dtype=np.float64)[:, 1])
+        cond_models.append(hm)
 
     va_log_term = p_va_s[:, 1] * va_terms[1] + p_va_s[:, 2] * va_terms[2]
     va_qual_term = p_va_s[:, 0] * va_terms[0]
@@ -252,10 +300,23 @@ def train_and_score_cascade(
         logistics_risk_share=te_log_share,
         p_severe_late=p_te_s[:, 2],
     )
+    artifact = CascadeModelArtifact(
+        t0_models=t0_models,
+        t0_feature_names=T0_PRUNED_SPIKE_FEATURES,
+        t1_severity_model=h_sev,
+        t1_conditional_models=(cond_models[0], cond_models[1], cond_models[2]),
+        t1_5star_model=h_5star,
+        t1_mlp_pipeline=mlp_pipe,
+        t1_shap_model=shap_model,
+        t1_feature_names=t1_features,
+        iso_t0=iso_t0,
+        iso_t1=iso_t1,
+    )
     return TrainedCascadeBundle(
         val_preds=val_preds,
         test_preds=test_preds,
         t1_shap_model=shap_model,
         x_test_t1_lgb=x_te_t1,
         t1_feature_names=t1_features,
+        artifact=artifact,
     )
