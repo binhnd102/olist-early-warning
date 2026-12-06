@@ -57,6 +57,10 @@
       --code-foreground: #e2e8f0;
     }
     html { scroll-behavior: smooth; }
+    details.head-card > summary { list-style: none; }
+    details.head-card > summary::-webkit-details-marker { display: none; }
+    details.head-card .chev { transition: transform 0.18s ease; }
+    details.head-card[open] .chev { transform: rotate(90deg); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -145,46 +149,121 @@
           All production model heads live in <code class="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--code-foreground)]">src/models/heads.py</code> and are orchestrated by <code class="font-mono text-[0.88em] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--code-foreground)]">src/models/cascade.py</code>. Each head was promoted only after beating the prior milestone on 5-fold expanding-window Train CV:
         </p>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">Stage 1 (T0) · 5-Bootstrap LGBM</span>
-              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)">exp02 + exp05</span>
-            </div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Trains 5 bootstrap LightGBMs on 25 T0 features and outputs <code class="font-mono">LCB = p̂_T0 − 1.64·std_T0</code>. Orders with high uncertainty automatically defer to T1 instead of burning early-warning precision.
-            </p>
-          </div>
+        <div class="space-y-2.5 text-xs">
 
-          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">Head 1 (50%) · 3-State TotalProb LGBM</span>
-              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)">exp08</span>
+          <!-- Card 1: Stage 1 (T0) Bootstrap -->
+          <details class="head-card rounded-lg border border-[var(--card-border)] bg-[var(--card)] overflow-hidden">
+            <summary class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--background)]/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="chev font-mono text-[var(--muted-foreground)] shrink-0">▸</span>
+                <span class="font-bold text-sm shrink-0">Stage 1 (T0) · 5-Bootstrap LGBM</span>
+                <span class="text-[var(--muted-foreground)] truncate hidden sm:inline">— 5 bootstrap models on Train → LCB = mean − 1.64·std defers noisy orders to T1</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)">exp02 + exp05</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">Expand</span>
+              </div>
+            </summary>
+            <div class="px-4 pb-4 pt-3 border-t border-[var(--border)] space-y-2.5 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+              <p><strong class="text-[var(--foreground)]">5 separate models on bootstrap resamples (not K-fold):</strong> For each seed <code class="font-mono">b = 0..4</code>, we draw <code class="font-mono">58,805</code> rows <em>with replacement</em> from <code class="font-mono">Train</code> (~63.2% unique rows + duplicates per model, same 25 T0 features, 94 trees). Bootstrap stays 100% inside <code class="font-mono">Train</code> without mixing future time folds into past folds.</p>
+              <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-[var(--foreground)]">
+                LCB_T0 = mean(p₁..p₅) − 1.64 · std(p₁..p₅)
+              </div>
+              <ul class="pl-5 list-disc space-y-1">
+                <li><strong class="text-[var(--foreground)]">All 5 models agree</strong> (e.g. <code class="font-mono">[0.58, 0.60, 0.59, 0.61, 0.57]</code> → mean 0.59, std 0.014 → <strong>LCB = 0.57</strong>): confident early flag at T0 (~10d runway).</li>
+                <li><strong class="text-[var(--foreground)]">Models disagree</strong> (e.g. <code class="font-mono">[0.25, 0.80, 0.40, 0.70, 0.50]</code> → mean 0.53, std 0.20 → <strong>LCB = 0.20</strong>): high epistemic uncertainty → automatically defers to T1 instead of burning an Ops slot.</li>
+              </ul>
             </div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Predicts 3 delivery states (<code class="font-mono">OnTime</code>, <code class="font-mono">Mild 1–5d</code>, <code class="font-mono">Severe &gt;5d/Undeliv</code>) + 3 conditional angry heads. Recombines via Law of Total Probability and unlocks the <strong>Logistics vs. Quality risk share</strong>.
-            </p>
-          </div>
+          </details>
 
-          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">Head 2 (30%) · 5-Star Ordinal LGBM</span>
-              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--chart-2) 18%,transparent);color:var(--chart-2)">exp10</span>
+          <!-- Card 2: Head 1 (50%) 3-State TotalProb -->
+          <details class="head-card rounded-lg border border-[var(--card-border)] bg-[var(--card)] overflow-hidden">
+            <summary class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--background)]/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="chev font-mono text-[var(--muted-foreground)] shrink-0">▸</span>
+                <span class="font-bold text-sm shrink-0">Head 1 (50%) · 3-State TotalProb LGBM</span>
+                <span class="text-[var(--muted-foreground)] truncate hidden sm:inline">— 1 state model + 3 filtered conditional models recombined via Law of Total Probability</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)">exp08</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">Expand</span>
+              </div>
+            </summary>
+            <div class="px-4 pb-4 pt-3 border-t border-[var(--border)] space-y-2.5 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+              <p><strong class="text-[var(--foreground)]">4 small LightGBMs trained on Train:</strong></p>
+              <ul class="pl-5 list-disc space-y-1">
+                <li><strong class="text-[var(--foreground)]">1 Multiclass State Model (<code class="font-mono">h_sev</code>)</strong> on all of <code class="font-mono">Train</code> predicting <code class="font-mono">P(S=0 On-Time)</code>, <code class="font-mono">P(S=1 Mild 1–5d)</code>, <code class="font-mono">P(S=2 Severe &gt;5d/Undeliv)</code>.</li>
+                <li><strong class="text-[var(--foreground)]">3 Conditional Binary Models</strong>, each trained on the <em>filtered subset</em> <code class="font-mono">Train[S == s]</code>: <code class="font-mono">h_0</code> learns pure on-time quality anger, <code class="font-mono">h_1</code> learns mild-late anger (<code class="font-mono">num_leaves=15</code> for stronger regularization on the smallest slice), and <code class="font-mono">h_2</code> learns severe-late anger.</li>
+              </ul>
+              <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-[var(--foreground)]">
+                P(angry | X) = Σ_{s∈{0,1,2}} P(S = s | X) · P(angry | S = s, X)
+              </div>
+              <p><strong class="text-[var(--foreground)]">Zero leakage at inference:</strong> We never need the true future state <code class="font-mono">S</code> — <code class="font-mono">h_sev</code> predicts <code class="font-mono">P(S=s | X)</code> from legal T1 features, and the sum automatically gives us the <strong>Logistics (<code class="font-mono">s=1,2</code>) vs. Quality (<code class="font-mono">s=0</code>)</strong> split for Ops routing.</p>
             </div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Learns the full 5-class star distribution (<code class="font-mono">1★..5★</code>) instead of collapsing <code class="font-mono">3★</code> and <code class="font-mono">5★</code> into one binary zero, then outputs <code class="font-mono">P(1★) + P(2★)</code> for sharper top-5% ranking.
-            </p>
-          </div>
+          </details>
 
-          <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm">Head 3 (20%) · 7-Label Complaint MLP</span>
-              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--chart-3) 18%,transparent);color:var(--chart-3)">exp09 + exp10</span>
+          <!-- Card 3: Head 2 (30%) 5-Star Ordinal -->
+          <details class="head-card rounded-lg border border-[var(--card-border)] bg-[var(--card)] overflow-hidden">
+            <summary class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--background)]/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="chev font-mono text-[var(--muted-foreground)] shrink-0">▸</span>
+                <span class="font-bold text-sm shrink-0">Head 2 (30%) · 5-Star Ordinal LGBM</span>
+                <span class="text-[var(--muted-foreground)] truncate hidden sm:inline">— 1 single 5-class model predicting P(1★..5★), outputting P(1★) + P(2★)</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--chart-2) 18%,transparent);color:var(--chart-2)">exp10</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">Expand</span>
+              </div>
+            </summary>
+            <div class="px-4 pb-4 pt-3 border-t border-[var(--border)] space-y-2.5 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+              <p><strong class="text-[var(--foreground)]">Only 1 model (no conditional sub-models needed):</strong> Unlike Head 1 (where knowing a package is late still leaves ~46% giving 3–5★), the star rating <em>is</em> the angry definition itself.</p>
+              <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-[var(--foreground)]">
+                P_5star(angry | X) = P(1★ | X) + P(2★ | X)
+              </div>
+              <p><strong class="text-[var(--foreground)]">Why it beats binary 0/1 training:</strong> Binary training forces a lukewarm <code class="font-mono">3★</code> and a delighted <code class="font-mono">5★</code> to look identical (<code class="font-mono">y=0</code>), and a furious <code class="font-mono">1★</code> and mild <code class="font-mono">2★</code> to look identical (<code class="font-mono">y=1</code>). Training on all 5 classes gives the trees cleaner, higher-resolution gradients, sharpening top-5% ranking.</p>
             </div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Shared-trunk neural net (<code class="font-mono">128→64</code>) trained on 4 outcome labels + 3 Portuguese complaint topics (<em>delivery</em>, <em>missing/wrong</em>, <em>quality defect</em>) strictly as <strong>training-only</strong> targets. Adds non-tree model diversity.
-            </p>
-          </div>
+          </details>
+
+          <!-- Card 4: Head 3 (20%) 7-Label Complaint MLP -->
+          <details class="head-card rounded-lg border border-[var(--card-border)] bg-[var(--card)] overflow-hidden">
+            <summary class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--background)]/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="chev font-mono text-[var(--muted-foreground)] shrink-0">▸</span>
+                <span class="font-bold text-sm shrink-0">Head 3 (20%) · 7-Label Complaint MLP</span>
+                <span class="text-[var(--muted-foreground)] truncate hidden sm:inline">— Single 128→64 neural net trained on 7 binary (0/1) labels; reads y0 = P(y_angry) at inference</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,var(--chart-3) 18%,transparent);color:var(--chart-3)">exp09 + exp10</span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">Expand</span>
+              </div>
+            </summary>
+            <div class="px-4 pb-4 pt-3 border-t border-[var(--border)] space-y-3 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+              <p><strong class="text-[var(--foreground)]">7 independent binary (0/1) targets per order (<code class="font-mono">N × 7</code> matrix):</strong> Because it is <em>multi-label</em> (not multiclass), one order can have multiple <code class="font-mono">1</code>s at once (e.g. angry + late + severe late + delivery complaint).</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse font-mono">
+                  <thead>
+                    <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                      <th class="py-1 pr-3">Col</th>
+                      <th class="py-1 pr-3">Target Name</th>
+                      <th class="py-1 pr-3">Val</th>
+                      <th class="py-1 font-sans">What 1 Means (Training-Only)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]">
+                    <tr><td class="py-1.5 pr-3 font-bold" style="color:var(--primary)">y0</td><td class="py-1.5 pr-3">y_angry</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">review_score ≤ 2 or canceled/unavailable <em>(primary output used at inference)</em></td></tr>
+                    <tr><td class="py-1.5 pr-3">y1</td><td class="py-1.5 pr-3">y_late</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">Delivered past promised ETA or undelivered</td></tr>
+                    <tr><td class="py-1.5 pr-3">y2</td><td class="py-1.5 pr-3">y_severe_late</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">delay &gt; 5 days or undelivered</td></tr>
+                    <tr><td class="py-1.5 pr-3">y3</td><td class="py-1.5 pr-3">y_on_time_angry</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">y_angry == 1 AND y_late == 0 (on-time quality anger)</td></tr>
+                    <tr><td class="py-1.5 pr-3">y4</td><td class="py-1.5 pr-3">y_cmp_delivery</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">Angry + Portuguese review mentions delay (<em>atras, demor, correio, nao cheg…</em>)</td></tr>
+                    <tr><td class="py-1.5 pr-3">y5</td><td class="py-1.5 pr-3">y_cmp_missing_wrong</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">Angry + review mentions missing/wrong item (<em>falt, errad, incomplet, trocad…</em>)</td></tr>
+                    <tr><td class="py-1.5 pr-3">y6</td><td class="py-1.5 pr-3">y_cmp_quality_defect</td><td class="py-1.5 pr-3">0/1</td><td class="py-1.5 font-sans">Angry + review mentions defect/broken (<em>quebr, defeit, estrag, danific…</em>)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong class="text-[var(--foreground)]">Zero T2 leakage:</strong> All 7 losses backpropagate into the shared <code class="font-mono">128 → 64</code> hidden layers during training (multi-task regularization). At inference, we pass <em>only</em> the 33 legal T1 features (never review text) and read column 0 (<code class="font-mono">P(y_angry = 1)</code>).</p>
+            </div>
+          </details>
+
         </div>
 
         <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs font-mono leading-relaxed">
