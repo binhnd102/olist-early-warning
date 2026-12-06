@@ -19,6 +19,11 @@ from src.evaluation.capacity_elbow import (
 from src.evaluation.metrics import evaluate_predictions, get_git_sha
 from src.evaluation.plots import plot_calibration_reliability, plot_capacity_elbow_curve
 from src.models.cascade import train_and_score_cascade
+from src.models.predict import (
+    build_order_predictions,
+    predictions_to_dataframe,
+    select_archetype_showcase_indices,
+)
 from src.models.shap_explainer import generate_shap_artefacts
 
 OPERATING_TIERS: tuple[tuple[str, float, float], ...] = (
@@ -170,6 +175,35 @@ def main(argv: list[str] | None = None) -> None:
         recommended_policy=policies[1],  # Recommended 10% Elbow
         out_plot_path=args.out_dir / "shap_summary.png",
         out_alerts_csv=args.out_dir / "sample_ops_alerts.csv",
+    )
+
+    # Generate balanced 4-archetype showcase of all 3 inference outputs
+    ex_idx, ex_lbls = select_archetype_showcase_indices(tp, policies[1], per_group=3)
+    ex_records = build_order_predictions(
+        indices=ex_idx,
+        archetype_labels=ex_lbls,
+        preds=tp,
+        policy=policies[1],
+        shap_model=bundle.t1_shap_model,
+        x_t1=bundle.x_test_t1_lgb,
+        feature_names=bundle.t1_feature_names,
+    )
+    ex_df = predictions_to_dataframe(ex_records)
+    ex_df.to_csv(args.out_dir / "ops_inference_examples.csv", index=False)
+    md_lines = [
+        "# 3-Output Inference Examples Across 4 Ops Archetypes (Holdout Test)",
+        "",
+        "| Archetype | Stage | P(Angry) | Log / Qual | Top-3 SHAP Drivers | Action | y |",
+        "| :--- | :---: | ---: | :---: | :--- | :--- | :---: |",
+    ]
+    for rec in ex_records:
+        md_lines.append(
+            f"| {rec.archetype} | `{rec.alert_stage}` | **{rec.p_angry*100:.1f}%** | "
+            f"{rec.logistics_share_pct:.0f}% / {rec.quality_share_pct:.0f}% | "
+            f"{rec.top_3_shap_drivers} | {rec.prescribed_ops_action} | `{rec.actual_y_angry}` |"
+        )
+    (args.out_dir / "ops_inference_examples.md").write_text(
+        "\n".join(md_lines) + "\n", encoding="utf-8"
     )
     elapsed = time.perf_counter() - t0_clock
 
