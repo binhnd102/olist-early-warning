@@ -36,6 +36,7 @@ def main() -> None:
     from scripts.run_staging import main as run_staging_main
 
     t0 = time.perf_counter()
+    verify_raw_data(Path("data/raw"))
     run_staging_main([])
     run_mart_main([])
     run_splits_main([])

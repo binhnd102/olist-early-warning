@@ -6,3 +6,4 @@ services:
       - ./output:/app/output
     environment:
       - PYTHONUNBUFFERED=1
+      - MPLBACKEND=Agg
