@@ -61,6 +61,20 @@
     details.head-card > summary::-webkit-details-marker { display: none; }
     details.head-card .chev { transition: transform 0.18s ease; }
     details.head-card[open] .chev { transform: rotate(90deg); }
+    .dag-node { transition: opacity 0.18s ease, transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+    .dag-node:hover { transform: translateY(-1px); }
+    .dag-edge { transition: opacity 0.18s ease, stroke-width 0.18s ease, stroke 0.18s ease; }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    .edge-flow { stroke-dasharray: 7 7; animation: flowDash 0.85s linear infinite; }
+    @keyframes slideInOut { 0% { opacity: 0; transform: translateX(-8px) scale(0.98); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    .anim-transform { animation: slideInOut 0.4s ease-out; }
+    @keyframes pulseArrow { 0%, 100% { transform: translateX(0); opacity: 0.7; } 50% { transform: translateX(5px); opacity: 1; } }
+    .arrow-bounce { animation: pulseArrow 1.1s ease-in-out infinite; }
+    .flow-node { cursor: pointer; transition: filter 0.15s ease; }
+    .flow-node:hover { filter: brightness(1.06); }
+    .flow-edge { fill: none; stroke: var(--muted-foreground); stroke-width: 1.5; opacity: 0.65; }
+    .flow-edge-accent { fill: none; stroke: var(--primary); stroke-width: 1.8; }
+    .flow-edge-dash { fill: none; stroke: var(--muted-foreground); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.6; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -79,6 +93,8 @@
         <span class="text-[var(--border)]">·</span>
         <a href="#q1-features" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q1</a>
         <a href="#q2-heads-ensemble" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q2</a>
+        <a href="#q3-data-processing" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q3 Data Flow</a>
+        <a href="#q4-inference-flow" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q4 Inference</a>
       </div>
       <div class="flex items-center gap-2">
         <a href="https://github.com/binhnd102/olist-early-warning" target="_blank" rel="noopener"
@@ -343,6 +359,150 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- Q3: HOW RAW DATA IS PROCESSED (INTERACTIVE 9-TO-1 DAG)              -->
+    <!-- =================================================================== -->
+    <section id="q3-data-processing" class="max-w-3xl mx-auto pt-8 border-t border-[var(--border)] space-y-4">
+      <div class="space-y-1.5">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">Question 3 · Data &amp; Feature Processing</div>
+        <h2 class="text-2xl font-bold tracking-tight">
+          How are the 9 raw Olist tables processed into 1 leak-free row per order?
+        </h2>
+      </div>
+      <p class="text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+        Raw Olist tables contain <strong>M:1 traps</strong> (1M+ duplicate GPS pings per zip, multi-item carts, split payments) and <strong>T2 leakage columns</strong>. Our pipeline (<code class="font-mono text-[0.88em]">src/data/raw_to_staging.py</code> → <code class="font-mono text-[0.88em]">staging_to_mart.py</code>) aggregates every M:1 table to exact order grain before joining, asserts <code class="font-mono text-[0.88em]">len(df) == 99,441</code>, computes strictly <code class="font-mono text-[0.88em]">&lt; t1</code> rolling carrier signals, and strips all T2 columns from <code class="font-mono text-[0.88em]">X</code>.
+      </p>
+    </section>
+
+    <!-- Wide Breakout: Interactive 9-to-1 Feature & Data Processing DAG -->
+    <figure class="max-w-6xl mx-auto bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Interactive 9-to-1 Data &amp; Feature Processing DAG</div>
+          <div class="text-sm font-bold">Click Any Node to See Prev → Transform → Current Rows &amp; Animated Flow</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button onclick="setDagLens('all')" id="dag-lens-all" class="px-2.5 py-1.5 rounded-lg border cursor-pointer font-medium">All Paths</button>
+          <button onclick="setDagLens('traps')" id="dag-lens-traps" class="px-2.5 py-1.5 rounded-lg border cursor-pointer font-medium">Leakage &amp; M:1 Traps</button>
+          <button onclick="setDagLens('target')" id="dag-lens-target" class="px-2.5 py-1.5 rounded-lg border cursor-pointer font-medium">Target (y)</button>
+          <span class="mx-1 text-[var(--border)]">|</span>
+          <button onclick="toggleDagPlay()" id="dag-play-btn" class="px-3 py-1.5 rounded-lg font-semibold cursor-pointer" style="background:var(--primary);color:var(--primary-foreground);">▶ Play Flow</button>
+          <button onclick="stepDagStage(-1)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">Prev</button>
+          <button onclick="stepDagStage(1)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">Next</button>
+          <span id="dag-stage-badge" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] font-mono">All Stages</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <div id="dag-viewport" class="relative min-w-[1060px] h-[535px] select-none">
+          <div class="grid grid-cols-6 gap-3 text-[11px] font-mono uppercase tracking-wider text-[var(--muted-foreground)] pb-2 border-b border-[var(--border)]">
+            <div class="text-center">Stage 0 · Raw CSVs (9)</div>
+            <div class="text-center">Stage 1 · Clean Lookups</div>
+            <div class="text-center">Stage 2 · Order-Grain Agg</div>
+            <div class="text-center">Stage 3 · Order Spine</div>
+            <div class="text-center">Stage 4 · &lt;t1 Signals &amp; Guard</div>
+            <div class="text-center">Stage 5 · Mart Parquet</div>
+          </div>
+          <svg id="dag-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1060 535" preserveAspectRatio="none"></svg>
+          <div id="dag-nodes" class="absolute inset-0"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[var(--border)] space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="dag-ins-stage" class="font-mono text-[11px] uppercase px-2 py-0.5 rounded border border-[var(--border)]"></span>
+            <span id="dag-ins-title" class="text-sm font-bold"></span>
+            <span id="dag-ins-badge" class="px-2 py-0.5 rounded font-mono text-[11px] font-semibold"></span>
+            <span id="dag-ins-rows" class="font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="replayDagAnim()" class="px-2.5 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">↻ Replay</button>
+            <div id="dag-next-btns" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div class="lg:col-span-5 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold" style="color: var(--success)">PREV · Sample Input Rows</span>
+              <span id="dag-prev-label" class="font-mono text-[11px] text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="dag-prev-table" class="overflow-x-auto"></div>
+          </div>
+          <div class="lg:col-span-2 flex flex-col items-center justify-center p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-center space-y-1.5">
+            <div class="text-[10px] font-mono uppercase text-[var(--muted-foreground)]">Transform</div>
+            <div id="dag-op-badge" class="px-2 py-1 rounded font-mono text-[11px] font-bold" style="background:var(--primary);color:var(--primary-foreground);"></div>
+            <div class="text-lg font-bold arrow-bounce" style="color:var(--primary)">→</div>
+            <div id="dag-op-rule" class="text-[11px] text-[var(--muted-foreground)] leading-snug"></div>
+          </div>
+          <div id="dag-curr-card" class="lg:col-span-5 rounded-lg border bg-[var(--background)] p-3 space-y-1.5" style="border-color: var(--primary)">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold" style="color: var(--primary)">CURRENT · Output Row(s)</span>
+              <span id="dag-curr-label" class="font-mono text-[11px] text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="dag-curr-table" class="overflow-x-auto"></div>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2">
+          <div><strong style="color:var(--warning)">Why it matters: </strong><span id="dag-ins-why" class="text-[var(--muted-foreground)]"></span></div>
+          <span id="dag-ins-keys" class="font-mono text-[11px] px-2 py-0.5 rounded border border-[var(--border)]"></span>
+        </div>
+      </div>
+    </figure>
+
+    <!-- =================================================================== -->
+    <!-- Q4: HOW INFERENCE IS MADE (INTERACTIVE SVG FLOWCHART)               -->
+    <!-- =================================================================== -->
+    <section id="q4-inference-flow" class="max-w-3xl mx-auto pt-8 border-t border-[var(--border)] space-y-4">
+      <div class="space-y-1.5">
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">Question 4 · Live Inference &amp; Compute Profile</div>
+        <h2 class="text-2xl font-bold tracking-tight">
+          How is inference actually made per order — which code runs, and is it heavy?
+        </h2>
+      </div>
+      <p class="text-[15px] leading-relaxed text-[var(--muted-foreground)]">
+        <strong>Very lightweight — ~32 ms per order on 1 CPU core (no GPU).</strong> High-confidence <code class="font-mono text-[0.88em]">T0</code> alerts bypass Stage 2 completely, and ~92.6% safe orders exit before TreeSHAP. Click any node below to inspect the exact Python function and measured CPU time:
+      </p>
+    </section>
+
+    <!-- Wide Breakout: Interactive Inference & Compute Flowchart -->
+    <figure class="max-w-4xl mx-auto space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="inf-m-one"   onclick="setInfMode('one')"   class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">1-Order Live</button>
+          <button id="inf-m-batch" onclick="setInfMode('batch')" class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">Batch (25.7K)</button>
+          <button id="inf-m-train" onclick="setInfMode('train')" class="px-2.5 py-1 rounded border cursor-pointer font-medium transition">Offline Retrain</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="inf-total-time" class="font-mono font-bold text-sm"></span>
+          <span id="inf-verdict-badge" class="px-2 py-0.5 rounded font-mono font-bold"></span>
+          <span class="hidden sm:inline font-mono text-[var(--muted-foreground)]">1 CPU Core · No GPU</span>
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 overflow-x-auto">
+        <svg id="inf-flow-svg" viewBox="0 0 860 292" class="w-full h-auto min-w-[680px] select-none"></svg>
+      </div>
+
+      <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--card)] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-5 space-y-1">
+          <div class="flex items-center gap-2">
+            <span id="inf-det-stage" class="font-mono uppercase text-[var(--muted-foreground)]"></span>
+            <span id="inf-det-load" class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px]"></span>
+            <span id="inf-det-time" class="font-mono font-bold ml-auto"></span>
+          </div>
+          <div id="inf-det-title" class="text-sm font-bold"></div>
+          <p id="inf-det-desc" class="text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
+        <div class="md:col-span-7">
+          <div class="text-[10px] font-mono uppercase text-[var(--muted-foreground)] mb-1">Running Code</div>
+          <pre id="inf-det-code" class="p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px] text-[var(--code-foreground)] whitespace-pre-wrap break-all m-0"></pre>
+        </div>
+      </div>
+    </figure>
+
     <!-- Footer Note for Adding More Q&A -->
     <section class="max-w-3xl mx-auto pt-6 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
       <span>Source of truth: <code class="font-mono">src/contracts/feature_sets.py</code> · <code class="font-mono">src/models/heads.py</code> · <code class="font-mono">src/evaluation/capacity_elbow.py</code></span>
@@ -352,12 +512,18 @@
   </main>
 
   <script>
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
+    }
+
     function toggleTheme() {
       const root = document.documentElement;
       const cur = root.getAttribute("data-theme");
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
       root.setAttribute("data-theme", next);
+      renderDag();
+      renderInfFlow();
     }
 
     // Q1 Feature Explorer
@@ -470,8 +636,319 @@
       }
     }
 
+    // Q3: 9-to-1 Data & Feature Processing DAG
+    const DAG_NODES = [
+      { id: "geo", stage: 0, x: 8, y: 42, w: 162, h: 46, title: "geolocation.csv", rows: "1,000,163 rows", tag: "M:1 TRAP", trap: true,
+        keys: "PK: none (100+ rows/zip)", why: "Zip 01037 appears 100+ times; direct merge explodes 99K orders into millions of rows!",
+        ex: { prevLabel: "Raw CSV", prevCols: ["zip", "lat", "lng"], prevRows: [["01037","-23.5456","-46.6392"],["01037","-23.5460","-46.6388"],["01037","-23.5512","-46.6410"]],
+              op: "READ RAW", rule: "Uncleaned duplicate GPS pings", currLabel: "→ 1a. geo_zip_median", currCols: ["zip","lat","lng","note"], currRows: [["01037","-23.5456","-46.6392","dup #1"],["01037","-23.5460","-46.6388","dup #2"],["01037","-23.5512","-46.6410","dup #3"]] } },
+      { id: "cust", stage: 0, x: 8, y: 96, w: 162, h: 46, title: "customers.csv", rows: "99,441 rows", tag: "1:1",
+        keys: "PK: customer_id", why: "Maps each order's customer_id to state and zip prefix.",
+        ex: { prevLabel: "Raw CSV", prevCols: ["customer_id","zip","state"], prevRows: [["c_91a","40010","BA"],["c_44b","01037","SP"]],
+              op: "READ RAW", rule: "1 row per order's customer", currLabel: "→ 1b. customers_geo", currCols: ["customer_id","zip","state"], currRows: [["c_91a","40010","BA"],["c_44b","01037","SP"]] } },
+      { id: "sell", stage: 0, x: 8, y: 150, w: 162, h: 46, title: "sellers.csv", rows: "3,095 rows", tag: "1:1",
+        keys: "PK: seller_id", why: "Seller origin state & zip prefix for distance calculation.",
+        ex: { prevLabel: "Raw CSV", prevCols: ["seller_id","zip","state"], prevRows: [["s_42","01037","SP"],["s_88","80010","PR"]],
+              op: "READ RAW", rule: "1 row per seller", currLabel: "→ 1c. sellers_geo", currCols: ["seller_id","zip","state"], currRows: [["s_42","01037","SP"],["s_88","80010","PR"]] } },
+      { id: "prod", stage: 0, x: 8, y: 204, w: 162, h: 46, title: "products.csv", rows: "32,951 rows", tag: "TYPO",
+        keys: "PK: product_id", why: "Fixes raw typos (product_name_lenght) & extracts dimensions/photos.",
+        ex: { prevLabel: "Raw CSV", prevCols: ["product_id","cat_pt","photos","weight_g"], prevRows: [["p_7","cama_mesa_banho","1","1800"]],
+              op: "READ RAW", rule: "Catalog attributes", currLabel: "→ 1d. products_clean", currCols: ["product_id","cat_pt","photos","weight_g"], currRows: [["p_7","cama_mesa_banho","1","1800"]] } },
+      { id: "cat", stage: 0, x: 8, y: 258, w: 162, h: 46, title: "category_trans.csv", rows: "73 rows", tag: "1:1 LOOKUP",
+        keys: "PK: category_name", why: "Safe 1:1 Portuguese → English dictionary (+2 patched Olist categories).",
+        ex: { prevLabel: "Raw CSV", prevCols: ["cat_pt","cat_en"], prevRows: [["cama_mesa_banho","bed_bath_table"],["relogios_presentes","watches_gifts"]],
+              op: "1:1 LOOKUP", rule: "Exact 1-to-1 dictionary", currLabel: "→ 1d. products_clean", currCols: ["cat_pt","cat_en"], currRows: [["cama_mesa_banho","bed_bath_table"],["relogios_presentes","watches_gifts"]] } },
+      { id: "items", stage: 0, x: 8, y: 312, w: 162, h: 46, title: "order_items.csv", rows: "112,650 rows", tag: "M:1 TRAP", trap: true,
+        keys: "FK: order_id (M:1)", why: "Multi-item / multi-seller orders must be grouped by order_id before joining.",
+        ex: { prevLabel: "Raw CSV", prevCols: ["order_id","seller","price","freight"], prevRows: [["#a8f3","s_42","180","28"],["#a8f3","s_88","81","20"]],
+              op: "READ RAW", rule: "2 rows for 1 order (#a8f3)!", currLabel: "→ 2a. items_agg", currCols: ["order_id","seller","price","freight"], currRows: [["#a8f3","s_42","180","28"],["#a8f3","s_88","81","20"]] } },
+      { id: "pay", stage: 0, x: 8, y: 366, w: 162, h: 46, title: "order_payments.csv", rows: "103,886 rows", tag: "M:1 TRAP", trap: true,
+        keys: "FK: order_id (M:1)", why: "Split payments (card + voucher) create multiple rows per order_id.",
+        ex: { prevLabel: "Raw CSV", prevCols: ["order_id","type","inst","val"], prevRows: [["#a8f3","credit_card","6","259"],["#a8f3","voucher","1","50"]],
+              op: "READ RAW", rule: "2 payment rows for 1 order", currLabel: "→ 2b. payments_agg", currCols: ["order_id","type","inst","val"], currRows: [["#a8f3","credit_card","6","259"],["#a8f3","voucher","1","50"]] } },
+      { id: "ord", stage: 0, x: 8, y: 420, w: 162, h: 46, title: "orders.csv (SPINE)", rows: "99,441 rows", tag: "SPINE", targetPath: true,
+        keys: "PK: order_id", why: "Keep ALL statuses—undelivered/canceled orders have a 77.8% angry-review rate!",
+        ex: { prevLabel: "Raw CSV", prevCols: ["order_id","status","T0_appr","T1_carr","est_eta"], prevRows: [["#a8f3","delivered","Mar 01","Mar 06","Mar 14"],["#c102","canceled","Mar 02","NULL","Mar 16"]],
+              op: "SPINE", rule: "Master 1 row = 1 order table", currLabel: "→ 3. order_spine", currCols: ["order_id","status","T0_appr","T1_carr","est_eta"], currRows: [["#a8f3","delivered","Mar 01","Mar 06","Mar 14"],["#c102","canceled","Mar 02","NULL","Mar 16"]] } },
+      { id: "rev", stage: 0, x: 8, y: 474, w: 162, h: 46, title: "order_reviews.csv", rows: "99,224 reviews", tag: "T2 LABEL", trap: true, targetPath: true,
+        keys: "FK: order_id (rare M:1)", why: "Strictly for building training targets y; never feed review text/timestamps into X.",
+        ex: { prevLabel: "Raw CSV", prevCols: ["order_id","score","comment (T2)"], prevRows: [["#a8f3","1","'Arrived late!'"],["#a8f3","2","'No refund'"]],
+              op: "LABEL ONLY", rule: "Rare duplicate reviews", currLabel: "→ 2c. reviews_target", currCols: ["order_id","score","comment"], currRows: [["#a8f3","1","(drop)"],["#a8f3","2","(drop)"]] } },
+
+      { id: "geo_dedup", stage: 1, x: 186, y: 54, w: 162, h: 56, title: "1a. geo_zip_median", rows: "19,011 zips", tag: "DEDUPED",
+        keys: "GROUP BY zip_prefix", why: "Collapses M:1 GPS duplicates (bounded to Brazil) into a safe 1:1 zip lookup.",
+        ex: { prevLabel: "3 rows for zip 01037", prevCols: ["zip","lat","lng"], prevRows: [["01037","-23.5456","-46.6392"],["01037","-23.5460","-46.6388"],["01037","-23.5512","-46.6410"]],
+              op: "MEDIAN(lat,lng)", rule: "100+ GPS pings → 1 row/zip", currLabel: "1 row per zip!", currCols: ["zip","lat_med","lng_med"], currRows: [["01037","-23.5460","-46.6392"]], hiNew: [1,2] } },
+      { id: "cust_geo", stage: 1, x: 186, y: 126, w: 162, h: 56, title: "1b. customers_geo", rows: "99,441 rows", tag: "1:1 JOIN",
+        keys: "LEFT JOIN zip_prefix", why: "Safe 1:1 join preserves exact 99,441 rows while adding customer lat/lng.",
+        ex: { prevLabel: "customers + geo_zip", prevCols: ["customer_id","zip","state"], prevRows: [["c_91a","40010","BA"]],
+              op: "1:1 LEFT JOIN", rule: "Attach median customer coords", currLabel: "1b. customers_geo", currCols: ["customer_id","state","cust_lat","cust_lng"], currRows: [["c_91a","BA","-12.971","-38.501"]], hiNew: [2,3] } },
+      { id: "sell_geo", stage: 1, x: 186, y: 198, w: 162, h: 56, title: "1c. sellers_geo", rows: "3,095 rows", tag: "1:1 JOIN",
+        keys: "LEFT JOIN zip_prefix", why: "Safe 1:1 join attaches seller origin coordinates for route distance.",
+        ex: { prevLabel: "sellers + geo_zip", prevCols: ["seller_id","zip","state"], prevRows: [["s_42","01037","SP"]],
+              op: "1:1 LEFT JOIN", rule: "Attach median seller coords", currLabel: "1c. sellers_geo", currCols: ["seller_id","state","sell_lat","sell_lng"], currRows: [["s_42","SP","-23.546","-46.639"]], hiNew: [2,3] } },
+      { id: "prod_clean", stage: 1, x: 186, y: 270, w: 162, h: 56, title: "1d. products_clean", rows: "32,951 rows", tag: "CLEANED",
+        keys: "LEFT JOIN cat_name", why: "Fixes typos, maps English category, and computes volume_cm3 = L×W×H.",
+        ex: { prevLabel: "products + cat_trans", prevCols: ["product_id","cat_pt","L×W×H","photos"], prevRows: [["p_7","cama_mesa_banho","40×30×10","1"]],
+              op: "1:1 LOOKUP + CALC", rule: "Translate + volume_cm3", currLabel: "1d. products_clean", currCols: ["product_id","cat_en","vol_cm3","photos"], currRows: [["p_7","bed_bath_table","12,000","1"]], hiNew: [1,2] } },
+
+      { id: "items_agg", stage: 2, x: 364, y: 182, w: 162, h: 86, title: "2a. items_agg", rows: "98,666 orders", tag: "1 ROW/ORDER",
+        keys: "GROUP BY order_id", why: "Rolls up M:1 multi-item/multi-seller baskets to 1 row per order—no duplicate orders!",
+        ex: { prevLabel: "2 items for #a8f3", prevCols: ["order_id","seller","price","freight","limit"], prevRows: [["#a8f3","s_42","180","28","Mar 03"],["#a8f3","s_88","81","20","Mar 04"]],
+              op: "GROUP BY order_id", rule: "COUNT items/sellers, SUM price/freight", currLabel: "1 row per order!", currCols: ["order_id","n_items","n_sellers","tot_price","tot_freight","primary"], currRows: [["#a8f3","2","2","261","48","s_42"]], hiNew: [1,2,3,4,5] } },
+      { id: "pay_agg", stage: 2, x: 364, y: 316, w: 162, h: 66, title: "2b. payments_agg", rows: "99,440 orders", tag: "1 ROW/ORDER",
+        keys: "GROUP BY order_id", why: "Aggregates split payments into 1 row per order_id.",
+        ex: { prevLabel: "2 payments for #a8f3", prevCols: ["order_id","type","inst","val"], prevRows: [["#a8f3","credit_card","6","259"],["#a8f3","voucher","1","50"]],
+              op: "GROUP BY order_id", rule: "SUM value, MAX inst, COUNT", currLabel: "1 row per order!", currCols: ["order_id","tot_pay","max_inst","n_methods","primary"], currRows: [["#a8f3","309","6","2","credit_card"]], hiNew: [1,2,3,4] } },
+      { id: "rev_tgt", stage: 2, x: 364, y: 444, w: 162, h: 66, title: "2c. reviews_target", rows: "98,673 orders", tag: "LABEL ONLY", trap: true, targetPath: true,
+        keys: "GROUP BY order_id", why: "Takes min(review_score) and strips review text immediately so T2 text never leaks into X.",
+        ex: { prevLabel: "2 reviews for #a8f3", prevCols: ["order_id","score","comment"], prevRows: [["#a8f3","1","'Arrived late!'"],["#a8f3","2","'No refund'"]],
+              op: "MIN + DROP TEXT", rule: "Worst score for y; drop text", currLabel: "1 label row!", currCols: ["order_id","min_score","has_rev","comment"], currRows: [["#a8f3","1","True","DROPPED"]], hiNew: [1,2], hiDrop: [3] } },
+
+      { id: "spine", stage: 3, x: 542, y: 243, w: 162, h: 108, title: "3. order_spine", rows: "ASSERT 99,441", tag: "EXACT GRAIN", targetPath: true,
+        keys: "orders LEFT JOIN all", why: "assert len == 99,441 proves zero join explosions. Computes haversine_km, T1 handoff_delay & SLA ratios.",
+        ex: { prevLabel: "orders + cust + items + pay", prevCols: ["order_id","SP→BA","ship_limit","T1_carr","est_eta"], prevRows: [["#a8f3","(-23.5,-46.6)→(-12.9,-38.5)","Mar 03","Mar 06","Mar 14"]],
+              op: "1:1 JOIN + FEAT", rule: "Haversine km + T1 handoff_delay", currLabel: "Exact 1 row/order", currCols: ["order_id","km","route","handoff_d","rem_eta"], currRows: [["#a8f3","1,454 km","SP->BA","+3.0d LATE","8.0d"]], hiNew: [1,2,3,4] } },
+
+      { id: "priors", stage: 4, x: 720, y: 203, w: 162, h: 86, title: "4a. <t1 Carrier & Spikes", rows: "99,441 (sorted)", tag: "TIME-SAFE",
+        keys: "Strictly < t0 / < t1", why: "Live seller workload spikes (< t0) + 30-day rolling corridor & depot congestion (delivered_date < t1)—zero future peeking!",
+        ex: { prevLabel: "SP→BA corridor around Mar 06", prevCols: ["order","deliv_date","late?","allowed?"], prevRows: [["#011","Feb 18","1","YES (< t1)"],["#049","Mar 02","1","YES (< t1)"],["#998","Mar 19","0","NO (future!)"]],
+              op: "30D ROLLING < t1", rule: "Only delivered < t1 + shrunk mean", currLabel: "Real-time congestion", currCols: ["order_id","route_30d_late","overdue_backlog","future_used"], currRows: [["#a8f3","24.2%","184","NONE"]], hiNew: [1,2], hiDrop: [3] } },
+      { id: "guard", stage: 4, x: 720, y: 316, w: 162, h: 86, title: "4b. leakage_guardrail", rows: "Split X vs y", tag: "DROP T2", trap: true, targetPath: true,
+        keys: "Wipe-Out Parity Test", why: "Builds y_angry & y_late, enforces FEATURE_GLOSSARY, and strips all T2 columns from X.",
+        ex: { prevLabel: "Mixed X & T2 columns", prevCols: ["order_id","handoff_d","deliv_date(T2)","min_score(T2)"], prevRows: [["#a8f3","+3.0d","Mar 20 (late!)","1★"]],
+              op: "SPLIT y & DROP T2", rule: "Create y_angry, y_late; drop T2", currLabel: "Clean X + Targets", currCols: ["order_id","X:handoff_d","X:deliv_date","y_angry","y_late"], currRows: [["#a8f3","+3.0d","DROPPED","1","1"]], hiNew: [3,4], hiDrop: [2] } },
+
+      { id: "out", stage: 5, x: 894, y: 252, w: 158, h: 100, title: "5. mart_orders.parquet", rows: "99,441 × 52 cols", tag: "TRAINABLE", targetPath: true,
+        keys: "1 row/order · Chronological", why: "Single reproducible Parquet mart feeding chronological train/val/test splits and the 2-stage cascade.",
+        ex: { prevLabel: "Clean X + Targets", prevCols: ["order_id","purchase_ts","X_t0 + X_t1","y_angry","y_late"], prevRows: [["#a8f3","2018-03-01","33 clean cols","1","1"],["#c102","2018-03-02","33 clean cols","1","1"]],
+              op: "WRITE PARQUET", rule: "Save 1 ML-ready mart", currLabel: "mart_orders.parquet", currCols: ["file","rows","grain","leak_check"], currRows: [["mart_orders.parquet","99,441","1 row/order","PASS (0 T2)"]], hiNew: [3] } }
+    ];
+
+    const DAG_EDGES = [
+      ["geo","geo_dedup"],["cust","cust_geo"],["geo_dedup","cust_geo"],["sell","sell_geo"],["geo_dedup","sell_geo"],
+      ["prod","prod_clean"],["cat","prod_clean"],["items","items_agg"],["prod_clean","items_agg"],["sell_geo","items_agg"],
+      ["pay","pay_agg"],["rev","rev_tgt"],
+      ["ord","spine"],["cust_geo","spine"],["items_agg","spine"],["pay_agg","spine"],["rev_tgt","spine"],
+      ["spine","priors"],["priors","guard"],["spine","guard"],["guard","out"]
+    ];
+    const DAG_MAP = Object.fromEntries(DAG_NODES.map(n => [n.id, n]));
+    let dagSel = "items_agg", dagLens = "all", dagStage = null, dagTimer = null;
+
+    function dagLineage(startId) {
+      const up = new Set(), down = new Set(), qU = [startId], qD = [startId];
+      while (qU.length) { const c = qU.shift(); DAG_EDGES.forEach(([a,b]) => { if (b === c && !up.has(a)) { up.add(a); qU.push(a); } }); }
+      while (qD.length) { const c = qD.shift(); DAG_EDGES.forEach(([a,b]) => { if (a === c && !down.has(b)) { down.add(b); qD.push(b); } }); }
+      return { up, down };
+    }
+    function stopDagPlay() { if (dagTimer) { clearInterval(dagTimer); dagTimer = null; document.getElementById("dag-play-btn").textContent = "▶ Play Flow"; } }
+    function toggleDagPlay() {
+      if (dagTimer) { stopDagPlay(); return; }
+      dagLens = "all"; dagStage = null;
+      const tour = ["geo_dedup","items_agg","pay_agg","rev_tgt","spine","priors","guard","out"];
+      let i = 0; dagSel = tour[i]; renderDag();
+      document.getElementById("dag-play-btn").textContent = "⏸ Pause";
+      dagTimer = setInterval(() => { i = (i + 1) % tour.length; dagSel = tour[i]; renderDag(); }, 2400);
+    }
+    function setDagLens(l) { stopDagPlay(); dagLens = l; dagStage = null; dagSel = l === "all" ? (dagSel || "items_agg") : null; renderDag(); }
+    function stepDagStage(d) { stopDagPlay(); dagLens = "all"; dagSel = null; dagStage = dagStage === null ? (d > 0 ? 0 : 5) : Math.max(0, Math.min(5, dagStage + d)); renderDag(); }
+    function selectDagNode(id) { stopDagPlay(); dagLens = "all"; dagStage = null; dagSel = id; renderDag(); }
+    function replayDagAnim() { const c = document.getElementById("dag-curr-card"); c.classList.remove("anim-transform"); void c.offsetWidth; c.classList.add("anim-transform"); }
+    function dagMiniTable(cols, rows, hiNew = [], hiDrop = []) {
+      return `<table class="w-full text-left border-collapse font-mono text-[11px]"><thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">${cols.map(c => `<th class="py-1 pr-2 whitespace-nowrap">${c}</th>`).join("")}</tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(r => `<tr>${r.map((v,i) => `<td class="py-1 pr-2 whitespace-nowrap" style="${hiDrop.includes(i) ? "color:var(--error);text-decoration:line-through;font-weight:700;" : hiNew.includes(i) ? "color:var(--success);font-weight:700;" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+
+    function renderDag() {
+      ["all","traps","target"].forEach(l => {
+        const b = document.getElementById("dag-lens-" + l), on = dagLens === l && dagStage === null;
+        b.style.background = on ? (l === "traps" ? "var(--error)" : "var(--primary)") : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+        b.style.borderColor = on ? "transparent" : "var(--border)";
+      });
+      document.getElementById("dag-stage-badge").textContent = dagStage === null ? "All Stages" : `Stage 0–${dagStage}`;
+
+      const lin = dagSel ? dagLineage(dagSel) : { up: new Set(), down: new Set() };
+      const stOf = (n) => {
+        if (dagStage !== null) return n.stage <= dagStage ? (n.stage === dagStage ? "active" : "up") : "dim";
+        if (dagLens === "traps") return n.trap ? "trap" : "dim";
+        if (dagLens === "target") return n.targetPath ? "active" : "dim";
+        if (!dagSel) return "normal";
+        if (n.id === dagSel) return "selected";
+        if (lin.up.has(n.id)) return "up";
+        if (lin.down.has(n.id)) return "down";
+        return "dim";
+      };
+
+      document.getElementById("dag-svg").innerHTML = DAG_EDGES.map(([aId, bId]) => {
+        const a = DAG_MAP[aId], b = DAG_MAP[bId];
+        const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, cx = (x1 + x2) / 2;
+        const sa = stOf(a), sb = stOf(b), dim = sa === "dim" || sb === "dim";
+        let stroke = cssVar("--border"), w = 1.6, op = 0.85, flow = false;
+        if (dim) op = 0.14;
+        else if (dagLens === "traps") { stroke = cssVar("--error"); w = 2.4; flow = true; }
+        else if (sa === "up" && (sb === "up" || sb === "selected")) { stroke = cssVar("--success"); w = 2.5; flow = true; }
+        else if ((sa === "selected" || sa === "down") && sb === "down") { stroke = cssVar("--primary"); w = 2.5; flow = true; }
+        else if (dagLens === "target") { stroke = cssVar("--chart-2"); w = 2.4; flow = true; }
+        else if (dagStage !== null && sb === "active") { stroke = cssVar("--primary"); w = 2.4; flow = true; }
+        const p = `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`;
+        return `<path class="dag-edge" d="${p}" fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${flow ? 0.35 : op}" />` +
+               (flow ? `<path class="edge-flow" d="${p}" fill="none" stroke="${stroke}" stroke-width="${w + 0.4}" opacity="0.95" />` : "");
+      }).join("");
+
+      document.getElementById("dag-nodes").innerHTML = DAG_NODES.map(n => {
+        const st = stOf(n);
+        let bd = "var(--border)", op = 1, bg = "var(--border)", fg = "var(--foreground)", ring = "";
+        if (st === "dim") op = 0.25;
+        else if (st === "selected") { bd = "var(--primary)"; bg = "var(--primary)"; fg = "var(--primary-foreground)"; ring = "box-shadow:0 0 0 2px var(--primary);"; }
+        else if (st === "up") { bd = "var(--success)"; bg = "var(--success)"; fg = "var(--primary-foreground)"; }
+        else if (st === "down" || st === "active") { bd = "var(--primary)"; bg = "var(--primary)"; fg = "var(--primary-foreground)"; }
+        else if (st === "trap") { bd = "var(--error)"; bg = "var(--error)"; fg = "var(--primary-foreground)"; }
+        return `<div onclick="event.stopPropagation();selectDagNode('${n.id}')" class="dag-node absolute rounded-lg border bg-[var(--background)] px-2.5 py-1.5 cursor-pointer flex flex-col justify-between" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;border-color:${bd};opacity:${op};${ring}"><div class="font-semibold text-[11.5px] truncate">${n.title}</div><div class="flex items-center justify-between gap-1 text-[10px] font-mono"><span class="text-[var(--muted-foreground)] truncate">${n.rows}</span><span class="px-1.5 rounded shrink-0 font-semibold" style="background:${bg};color:${fg}">${n.tag}</span></div></div>`;
+      }).join("");
+
+      const fb = dagStage !== null ? (DAG_NODES.find(n => n.stage === dagStage)?.id || "out") : (dagLens === "traps" ? "guard" : dagLens === "target" ? "rev_tgt" : "out");
+      const node = DAG_MAP[dagSel || fb];
+      document.getElementById("dag-ins-stage").textContent = `Stage ${node.stage}`;
+      document.getElementById("dag-ins-title").textContent = node.title;
+      const b = document.getElementById("dag-ins-badge");
+      b.textContent = node.tag; b.style.background = node.trap ? "var(--error)" : "var(--primary)"; b.style.color = "var(--primary-foreground)";
+      document.getElementById("dag-ins-rows").textContent = node.rows;
+      document.getElementById("dag-ins-why").textContent = node.why;
+      document.getElementById("dag-ins-keys").textContent = node.keys;
+      const nexts = DAG_EDGES.filter(([a]) => a === node.id).map(([,x]) => x);
+      document.getElementById("dag-next-btns").innerHTML = nexts.map(nid => `<button onclick="selectDagNode('${nid}')" class="px-2.5 py-1 rounded font-medium cursor-pointer" style="background:var(--primary);color:var(--primary-foreground);">Next: ${DAG_MAP[nid].title} →</button>`).join("");
+      document.getElementById("dag-prev-label").textContent = node.ex.prevLabel;
+      document.getElementById("dag-prev-table").innerHTML = dagMiniTable(node.ex.prevCols, node.ex.prevRows);
+      document.getElementById("dag-op-badge").textContent = node.ex.op;
+      document.getElementById("dag-op-rule").textContent = node.ex.rule;
+      document.getElementById("dag-curr-label").textContent = node.ex.currLabel;
+      document.getElementById("dag-curr-table").innerHTML = dagMiniTable(node.ex.currCols, node.ex.currRows, node.ex.hiNew || [], node.ex.hiDrop || []);
+      replayDagAnim();
+    }
+    document.getElementById("dag-viewport").addEventListener("click", () => { stopDagPlay(); dagSel = null; dagLens = "all"; dagStage = null; renderDag(); });
+
+    // Q4: Interactive Inference & Compute Flowchart
+    const INF_DATA = {
+      one: {
+        total: "~32 ms / order", badge: "LIGHTWEIGHT", badgeCol: "var(--success)",
+        times: { feat: "~2.0 ms", t0: "~9.5 ms", t1a: "~9.5 ms", t1b: "~4.8 ms", t1c: "~2.2 ms", shap: "3.9 ms", ops: "<0.1 ms", skip: "0 ms" },
+        nodes: {
+          feat: { stage: "Step 1 · Guardrail", title: "33 Features + Contract Gate", time: "~2.0 ms", load: "O(1) TINY", loadCol: "var(--success)", code: "src/contracts/feature_sets.py :: extract_feature_set()\nsrc/features/event_features.py + carrier_congestion.py", desc: "Computes T0/T1 event ratios + O(1) lookup of 30-day rolling corridor stats, then asserts zero T2 leaks and valid bounds." },
+          t0: { stage: "Step 2 · Stage 1 (T0)", title: "5-Bootstrap T0 Ensemble + LCB Gate", time: "~9.5 ms", load: "LIGHT CPU", loadCol: "var(--success)", code: "src/models/cascade.py :: _fit_t0_bootstrap_ensemble()\nsrc/evaluation/capacity_elbow.py :: compute_t0_lcb()", desc: "Runs 5 tiny 94-tree LightGBMs → LCB = p̂_T0 − 1.64·std_T0. If >= τ_high, flags early (~10d runway) and skips T1; else defers to T1." },
+          t1a: { stage: "Step 3a · T1 (50% Weight)", title: "3-State Severity TotalProb (4×LGBM)", time: "~9.5 ms", load: "LIGHT CPU", loadCol: "var(--chart-2)", code: "src/models/heads.py :: make_severity_multiclass_lgbm()\nsrc/models/cascade.py :: train_and_score_cascade()", desc: "Decomposes P(angry) = Σ P(state)·P(angry | state) and splits risk into Logistics vs Product/Seller Quality channels." },
+          t1b: { stage: "Step 3b · T1 (30% Weight)", title: "5-Star Ordinal Head (1×LGBM)", time: "~4.8 ms", load: "LIGHT CPU", loadCol: "var(--chart-2)", code: "src/models/heads.py :: make_5star_lgbm()\n  • P_star(angry) = P(1★) + P(2★)", desc: "Predicts full 1★–5★ rating distribution (4.83 ms measured on 1 CPU core) and sums P(1★) + P(2★)." },
+          t1c: { stage: "Step 3c · T1 (20% Weight)", title: "7-Label Complaint MLP (128→64)", time: "~2.2 ms", load: "LIGHT CPU", loadCol: "var(--chart-2)", code: "src/models/heads.py :: build_mlp_pipeline() + predict_angry_prob()", desc: "Single tiny 2-layer dense matrix multiply (33→128→64→7) on CPU. Reads col 0 P(y_angry) in ~2 ms." },
+          shap: { stage: "Step 4 · Explain (Flagged Only)", title: "Exact TreeSHAP Top-3 Clues", time: "3.9 ms", load: "LIGHT CPU", loadCol: "var(--success)", code: "src/models/predict.py :: build_order_predictions()\nshap.TreeExplainer(t1_shap_model).shap_values(x1)", desc: "Exact TreeSHAP on 94 trees (3.93 ms measured on CPU). Runs ONLY on flagged orders (~7.4%) to map top-3 drivers to English." },
+          ops: { stage: "Step 5 · Action Router", title: "Ops Playbook & Alert Ticket", time: "<0.1 ms", load: "O(1) TINY", loadCol: "var(--success)", code: "src/evaluation/capacity_elbow.py :: prescribe_ops_action()", desc: "Deterministic O(1) routing: T0 → seller nudge; T1 Logistics (≥55%) → escalate carrier; T1 Quality → audit seller/SKU." },
+          skip: { stage: "Early Exit (~92.6% Orders)", title: "Monitor · No Intervention", time: "0 ms", load: "NO-OP", loadCol: "var(--muted-foreground)", code: "flagged == False  # below frozen threshold p*", desc: "Safe orders exit immediately without running TreeSHAP or creating an Ops ticket." }
+        }
+      },
+      batch: {
+        total: "~0.55 s / 25.7K orders", badge: "VERY FAST", badgeCol: "var(--success)",
+        times: { feat: "~85 ms", t0: "~140 ms", t1a: "~120 ms", t1b: "30.3 ms", t1c: "~100 ms", shap: "~70 ms", ops: "~5 ms", skip: "0 ms" },
+        nodes: {
+          feat: { stage: "Step 1 · Guardrail", title: "Vectorized Feature Slice (25,739 rows)", time: "~85 ms", load: "VECTORIZED", loadCol: "var(--success)", code: "src/contracts/feature_sets.py :: extract_feature_set(test_df)", desc: "Slices all 25,739 Holdout Test rows in one Pandas/NumPy pass and validates zero T2 leakage." },
+          t0: { stage: "Step 2 · Stage 1 (T0)", title: "5-Bootstrap T0 Batch Scoring", time: "~140 ms", load: "LIGHT CPU", loadCol: "var(--success)", code: "src/models/cascade.py :: 5×LGBM predict_proba(X_t0)", desc: "Multi-threaded C++ LightGBM scores ~28 ms per model × 5 models across all 25,739 rows." },
+          t1a: { stage: "Step 3a · T1 (50% Weight)", title: "3-State TotalProb Batch (4×LGBM)", time: "~120 ms", load: "LIGHT CPU", loadCol: "var(--chart-2)", code: "src/models/cascade.py :: 4×LGBM predict_proba() (~30 ms ea)", desc: "Vectorized C++ tree traversal across 25,739 rows takes ~30 ms per LightGBM head." },
+          t1b: { stage: "Step 3b · T1 (30% Weight)", title: "5-Star Ordinal Batch (1×LGBM)", time: "30.3 ms", load: "LIGHT CPU", loadCol: "var(--chart-2)", code: "src/models/heads.py :: make_5star_lgbm() predict_proba(X_t1)", desc: "Measured 30.3 ms for all 25,739 rows on CPU (~1.2 microseconds per order)." },
+          t1c: { stage: "Step 3c · T1 (20% Weight)", title: "7-Label MLP Batch (BLAS)", time: "~100 ms", load: "LIGHT CPU", loadCol: "var(--chart-2)", code: "src/models/heads.py :: QuantileTransformer + MLP forward pass", desc: "Single BLAS matrix multiply on CPU for 25,739×33 inputs." },
+          shap: { stage: "Step 4 · Explain (~1,908 Flagged)", title: "TreeSHAP on Flagged Queue Only", time: "~70 ms", load: "LIGHT CPU", loadCol: "var(--success)", code: "src/models/shap_explainer.py :: generate_shap_artefacts()", desc: "Skips 92.6% safe orders; explains only the ~1,908 flagged orders in under 0.1 seconds." },
+          ops: { stage: "Step 5 · Export", title: "Operating Menu & Ops Queue CSV", time: "~5 ms", load: "O(1) TINY", loadCol: "var(--success)", code: "scripts/run_cascade.py :: main() -> output/sample_ops_alerts.csv", desc: "Applies frozen Val thresholds (τ_high, p*) and writes the prioritized Ops queue." },
+          skip: { stage: "Early Exit (~23,831 Orders)", title: "Monitor · Skipped from SHAP", time: "0 ms", load: "NO-OP", loadCol: "var(--muted-foreground)", code: "flagged == False  # 92.6% of holdout batch", desc: "Unflagged orders bypass SHAP and Ops ticket generation completely." }
+        }
+      }
+    };
+    const INF_TRAIN = {
+      total: "21.1 s full pipeline", badge: "OFFLINE BATCH", badgeCol: "var(--warning)",
+      nodes: {
+        raw: { stage: "Stage 1 · Data Prep", title: "Raw CSVs → Staging → Mart → Splits", time: "7.8 s", load: "ONE-OFF IO", loadCol: "var(--warning)", code: "scripts/run_staging.py (1.3s)\nscripts/run_mart.py (6.1s) + run_splits.py (0.4s)", desc: "Ingests 9 raw CSVs (1M+ geo pings), builds PK-checked Parquet staging, computes <t1 congestion signals, and writes splits." },
+        t0fit: { stage: "Stage 2a · T0 Fit", title: "Fit 5-Bootstrap T0 LGBM", time: "~2.1 s", load: "OFFLINE", loadCol: "var(--chart-2)", code: "src/models/cascade.py :: _fit_t0_bootstrap_ensemble(train_df)", desc: "Fits 5 LightGBMs (94 trees each) on 58,805 Train rows for T0 uncertainty estimation." },
+        t1fit: { stage: "Stage 2b · T1 Fit", title: "Fit 3-State + 5★ LGBM + 7L MLP", time: "~10.2 s", load: "HEAVIEST STEP", loadCol: "var(--warning)", code: "src/models/cascade.py :: train_and_score_cascade()\n  • 5×LGBM (~3.5s) + QuantileNormal MLP (~6.7s)", desc: "Heaviest step in the whole repo — still finishes in ~10.2 seconds on a regular laptop CPU." },
+        cal: { stage: "Stage 3 · Calibrate", title: "Val Isotonic + Freeze τ_high & p*", time: "~0.2 s", load: "O(N log N)", loadCol: "var(--success)", code: "src/evaluation/capacity_elbow.py :: fit_cascade_thresholds()", desc: "Fits Isotonic calibration and locks capacity-elbow thresholds on Val (Mar–Apr 2018) before ever touching Test." },
+        rep: { stage: "Stage 4 · Artefacts", title: "Plots, SHAP & Reports", time: "~0.8 s", load: "LIGHT CPU", loadCol: "var(--success)", code: "src/evaluation/plots.py + shap_explainer.py + scripts/collect_reports.py", desc: "Generates 3 PNG charts, 3-Row Operating Menu, 4-archetype examples, and 16-run experiment summary." }
+      }
+    };
+    let infMode = "one", infNode = "t1a";
+    function setInfMode(m) { infMode = m; infNode = (m === "train") ? "t1fit" : (INF_DATA[m].nodes[infNode] ? infNode : "t1a"); renderInfFlow(); }
+    function pickInfNode(id) { infNode = id; renderInfFlow(); }
+    function infNodeRect(id, x, y, w, h, title, sub, timeStr, accentCol) {
+      const sel = infNode === id, stroke = sel ? "var(--primary)" : "var(--border)", sw = sel ? 2.2 : 1.2;
+      const pillW = Math.max(48, timeStr.length * 6.4 + 12);
+      return `<g class="flow-node" onclick="pickInfNode('${id}')"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--background)" stroke="${stroke}" stroke-width="${sw}" /><rect x="${x}" y="${y}" width="4" height="${h}" rx="2" fill="${accentCol}" /><text x="${x + 12}" y="${y + 17}" font-size="11" font-weight="700" fill="var(--foreground)">${title}</text><text x="${x + 12}" y="${y + 31}" font-size="9.5" fill="var(--muted-foreground)">${sub}</text><rect x="${x + 12}" y="${y + h - 22}" width="${pillW}" height="16" rx="4" fill="${accentCol}" fill-opacity="0.16" /><text x="${x + 17}" y="${y + h - 10.5}" font-size="9.5" font-family="monospace" font-weight="700" fill="${accentCol}">${timeStr}</text></g>`;
+    }
+    function infArrowDefs() {
+      return `<defs><marker id="inf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" opacity="0.75" /></marker><marker id="inf-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" /></marker></defs>`;
+    }
+    function renderInfFlow() {
+      const isTrain = infMode === "train", cfg = isTrain ? INF_TRAIN : INF_DATA[infMode];
+      ["one", "batch", "train"].forEach(k => {
+        const b = document.getElementById("inf-m-" + k), on = k === infMode;
+        b.style.background = on ? "var(--primary)" : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+        b.style.borderColor = on ? "transparent" : "var(--border)";
+      });
+      document.getElementById("inf-total-time").textContent = cfg.total;
+      const vb = document.getElementById("inf-verdict-badge");
+      vb.textContent = cfg.badge; vb.style.background = cfg.badgeCol; vb.style.color = "var(--primary-foreground)";
+      const svg = document.getElementById("inf-flow-svg");
+      if (isTrain) {
+        svg.innerHTML = infArrowDefs() + `
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 192 135 L 222 135 L 222 86 L 246 86" />
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 192 135 L 222 135 L 222 184 L 246 184" />
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 436 86 L 464 86 L 464 135 L 486 135" />
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 436 184 L 464 184 L 464 135 L 486 135" />
+          <path class="flow-edge-accent" marker-end="url(#inf-arr-p)" d="M 656 135 L 686 135" />
+          <text x="430" y="254" font-size="10" fill="var(--muted-foreground)" text-anchor="middle">Runs offline (weekly / monthly) via scripts/run_all.py · Never blocks live order scoring</text>
+          ${infNodeRect("raw", 18, 96, 174, 78, "1. Data Pipeline", "9 CSVs → Staging → Mart", "7.8 s", "var(--warning)")}
+          ${infNodeRect("t0fit", 248, 48, 188, 76, "2a. Fit T0 5×LGBM", "58,805 Train rows", "~2.1 s", "var(--chart-2)")}
+          ${infNodeRect("t1fit", 248, 146, 188, 76, "2b. Fit T1 Ensemble", "5×LGBM + 2-layer MLP", "~10.2 s", "var(--warning)")}
+          ${infNodeRect("cal", 488, 96, 168, 78, "3. Val Calibration", "Isotonic + freeze τ, p*", "~0.2 s", "var(--success)")}
+          ${infNodeRect("rep", 688, 96, 154, 78, "4. Plots & Reports", "Charts + Ops Menu", "~0.8 s", "var(--success)")}`;
+      } else {
+        const t = cfg.times;
+        svg.innerHTML = infArrowDefs() + `
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 142 152 L 170 152" />
+          <path class="flow-edge-accent" marker-end="url(#inf-arr-p)" d="M 246 115 L 246 28 L 659 28 L 659 80" />
+          <text x="452" y="20" font-size="9.5" font-weight="700" fill="var(--primary)" text-anchor="middle">YES: LCB ≥ τ_high  →  Early T0 Flag (~10d runway, skips T1)</text>
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 320 152 L 350 152 L 350 82 L 372 82" />
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 320 152 L 372 152" />
+          <path class="flow-edge" marker-end="url(#inf-arr)" d="M 320 152 L 350 152 L 350 222 L 372 222" />
+          <text x="336" y="144" font-size="8.5" fill="var(--muted-foreground)" text-anchor="middle">Defer</text>
+          <path class="flow-edge" d="M 522 82 L 540 82 L 540 152" />
+          <path class="flow-edge" d="M 522 152 L 540 152" />
+          <path class="flow-edge" d="M 522 222 L 540 222 L 540 152" />
+          <circle cx="552" cy="152" r="11" fill="var(--background)" stroke="var(--chart-2)" stroke-width="1.6" />
+          <text x="552" y="155.5" font-size="10.5" font-weight="700" fill="var(--chart-2)" text-anchor="middle">Σ</text>
+          <path class="flow-edge-accent" marker-end="url(#inf-arr-p)" d="M 563 152 L 580 152 L 580 117 L 598 117" />
+          <text x="582" y="109" font-size="8.5" font-weight="700" fill="var(--primary)">≥ p*</text>
+          <path class="flow-edge-dash" marker-end="url(#inf-arr)" d="M 563 152 L 580 152 L 580 226 L 598 226" />
+          <text x="577" y="244" font-size="8.5" fill="var(--muted-foreground)">&lt; p* (92.6%)</text>
+          <path class="flow-edge-accent" marker-end="url(#inf-arr-p)" d="M 718 117 L 742 117" />
+          <rect x="364" y="42" width="166" height="220" rx="10" fill="none" stroke="var(--border)" stroke-dasharray="4 3" />
+          <text x="447" y="278" font-size="9.5" font-weight="600" fill="var(--muted-foreground)" text-anchor="middle">Stage 2 (T1) · 50 / 30 / 20 Ensemble</text>
+          ${infNodeRect("feat", 12, 115, 130, 74, "1. Features + Gate", "33 cols · 0 T2 leaks", t.feat, "var(--success)")}
+          ${infNodeRect("t0", 172, 115, 148, 74, "2. T0 5×LGBM + LCB", "Early risk + uncertainty", t.t0, "var(--success)")}
+          ${infNodeRect("t1a", 374, 52, 148, 60, "50% · 3-State LGBM", "OnTime / Mild / Severe", t.t1a, "var(--chart-2)")}
+          ${infNodeRect("t1b", 374, 122, 148, 60, "30% · 5-Star LGBM", "P(1★) + P(2★) tail", t.t1b, "var(--chart-2)")}
+          ${infNodeRect("t1c", 374, 192, 148, 60, "20% · 7-Label MLP", "128→64 dense net", t.t1c, "var(--chart-2)")}
+          ${infNodeRect("shap", 600, 82, 118, 70, "4. TreeSHAP", "Top-3 plain clues", t.shap, "var(--success)")}
+          ${infNodeRect("ops", 744, 82, 106, 70, "5. Ops Route", "Playbook action", t.ops, "var(--primary)")}
+          ${infNodeRect("skip", 600, 194, 150, 64, "Monitor Only", "Skip SHAP · no alert", t.skip, "var(--muted-foreground)")}`;
+      }
+      const d = cfg.nodes[infNode];
+      document.getElementById("inf-det-stage").textContent = d.stage;
+      const dl = document.getElementById("inf-det-load");
+      dl.textContent = d.load; dl.style.background = d.loadCol; dl.style.color = "var(--primary-foreground)";
+      document.getElementById("inf-det-time").textContent = d.time; document.getElementById("inf-det-time").style.color = d.loadCol;
+      document.getElementById("inf-det-title").textContent = d.title;
+      document.getElementById("inf-det-desc").textContent = d.desc;
+      document.getElementById("inf-det-code").textContent = d.code;
+    }
+
     setFeatTab("t0");
     calcSplit();
+    renderDag();
+    renderInfFlow();
   </script>
 </body>
 </html>
