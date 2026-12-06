@@ -1,0 +1,42 @@
+name: CI & Docker Sandbox Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.17"
+      - run: uv sync --frozen
+      - run: uv run pytest
+      - run: uv run mypy --strict src scripts tests
+      - run: uv run ruff check .
+
+  docker-sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image via docker compose
+        run: docker compose build
+      - name: Smoke-test Linux runtime (libgomp1, Agg, imports, volume mounts)
+        run: |
+          mkdir -p data output
+          docker compose run --rm pipeline python -c "
+          import lightgbm, shap, sklearn, pyarrow, matplotlib
+          assert matplotlib.get_backend().lower() == 'agg'
+          from src.models.cascade import save_cascade_artifact, train_and_score_cascade
+          from scripts.run_all import resolve_raw_dir
+          from pathlib import Path
+          try:
+              resolve_raw_dir(Path('data'))
+              raise AssertionError('Expected FileNotFoundError on empty data/')
+          except FileNotFoundError as exc:
+              assert 'Missing 9 raw CSV' in str(exc)
+          print('Docker Linux sandbox smoke test PASSED!')
+          "
