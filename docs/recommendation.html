@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Recommendation — Olist Early-Warning System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --foreground: #0f172a;
+      --card: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-2: #0284c7;
+      --chart-3: #7c3aed;
+      --code-foreground: #0f172a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #111827;
+        --card-border: #1e293b;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --chart-2: #38bdf8;
+        --chart-3: #a78bfa;
+        --code-foreground: #e2e8f0;
+      }
+    }
+    :root[data-theme="dark"] {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --card-border: #1e293b;
+      --border: #334155;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-2: #38bdf8;
+      --chart-3: #a78bfa;
+      --code-foreground: #e2e8f0;
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified 4-Tab Top Utility Bar -->
+  <div class="sticky top-0 z-20 backdrop-blur border-b border-[var(--border)] bg-[var(--background)]/90">
+    <div class="max-w-5xl mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="index.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Studio</a>
+        <span class="text-[var(--border)]">/</span>
+        <span class="font-bold" style="color:var(--primary)">Exec Memo</span>
+        <span class="text-[var(--border)]">/</span>
+        <a href="readme.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Tech README</a>
+        <span class="text-[var(--border)]">/</span>
+        <a href="appendix.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Appendix · Q&amp;A</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://github.com/binhnd102/olist-early-warning/blob/main/RECOMMENDATION.md" target="_blank" rel="noopener"
+           class="px-2.5 py-1 rounded-full border border-[var(--border)] hover:border-[var(--primary)] font-mono transition">
+          RECOMMENDATION.md ↗
+        </a>
+        <button onclick="toggleTheme()" title="Toggle light/dark theme"
+                class="px-2.5 py-1 rounded-full border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+          🌓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-6 py-10 space-y-12">
+
+    <!-- Memo Header + Headline KPIs -->
+    <header class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted-foreground)] pb-3 border-b border-[var(--border)]">
+        <div><strong>TO:</strong> Head of Marketplace Operations &nbsp;·&nbsp; <strong>FROM:</strong> Data Science</div>
+        <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)]">Untouched Holdout: May–Oct 2018 (25,739 orders)</span>
+      </div>
+
+      <div class="space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+          Catching At-Risk Orders 5–10 Days Before Delivery
+        </h1>
+        <p class="text-base leading-relaxed text-[var(--muted-foreground)]">
+          Roughly <strong>15% of Olist orders</strong> end in a 1–2★ review or cancellation — driven overwhelmingly by delivery failures (<strong>54%</strong> angry when late; <strong>77%</strong> when &gt;5 days late or undelivered, vs. <strong>9.5%</strong> when on time). Our <strong>2-Stage Early-Warning System</strong> flags high-risk orders days before delivery, tells Ops <em>why</em> (shipping vs. quality), and scales alert volume down automatically when carrier conditions normalize.
+        </p>
+      </div>
+
+      <!-- 4 Headline KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1">
+          <div class="text-[var(--muted-foreground)]">Action Runway</div>
+          <div class="text-2xl font-mono font-bold" style="color:var(--success)">5–10d</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">T0 (~10d) → T1 (~5d)</div>
+        </div>
+        <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1">
+          <div class="text-[var(--muted-foreground)]">Recommended Precision</div>
+          <div class="text-2xl font-mono font-bold" style="color:var(--primary)">39.1%</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">3.57× random (Top 10%)</div>
+        </div>
+        <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1">
+          <div class="text-[var(--muted-foreground)]">Conservative Precision</div>
+          <div class="text-2xl font-mono font-bold" style="color:var(--chart-2)">49.4%</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">4.51× random (Top 5%)</div>
+        </div>
+        <div class="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-1">
+          <div class="text-[var(--muted-foreground)]">Bad Orders Caught</div>
+          <div class="text-2xl font-mono font-bold">26.5%</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Touching only 7.4% orders</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: INTERACTIVE OPERATING MENU & DAILY QUEUE SIMULATOR -->
+    <section class="space-y-4 pt-6 border-t border-[var(--border)]">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">1. Choose Your Capacity Tier</div>
+          <h2 class="text-2xl font-bold tracking-tight">Interactive Operating Menu (Holdout Test: May–Oct 2018)</h2>
+        </div>
+        <span class="text-xs font-mono text-[var(--muted-foreground)]">Base angry rate: 10.96% · Thresholds frozen on Mar–Apr Val</span>
+      </div>
+
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Instead of assuming fragile dollar values for intervention costs or save rates, Operations simply selects a <strong>daily capacity tier</strong>. Click any tier and slide daily order volume to preview your team's exact daily queue:
+      </p>
+
+      <!-- Tier Selector Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs" id="tier-cards"></div>
+
+      <!-- Daily Queue Simulator -->
+      <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-sm font-bold" id="sim-tier-title"></div>
+            <div class="text-xs text-[var(--muted-foreground)]" id="sim-tier-sub"></div>
+          </div>
+          <label class="flex items-center gap-3 text-xs">
+            <span class="text-[var(--muted-foreground)]">Daily Marketplace Volume:</span>
+            <input id="vol-slider" type="range" min="200" max="5000" step="100" value="1000" oninput="renderMenu()" class="w-32 accent-[var(--primary)]" />
+            <span id="vol-label" class="font-mono font-bold w-24 text-right"></span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Daily Alerts Flagged</div>
+            <div id="sim-flagged" class="text-lg font-mono font-bold mt-0.5"></div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">T0 Early / T1 Deferred</div>
+            <div id="sim-split" class="text-lg font-mono font-bold mt-0.5"></div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Truly Bad Caught / Day</div>
+            <div id="sim-tp" class="text-lg font-mono font-bold mt-0.5" style="color:var(--success)"></div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Precision · Lift</div>
+            <div id="sim-prec" class="text-lg font-mono font-bold mt-0.5" style="color:var(--primary)"></div>
+          </div>
+        </div>
+
+        <!-- Stacked T0 vs T1 Share Bar -->
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between text-[var(--muted-foreground)] font-mono text-[11px]">
+            <span id="bar-t0-lbl"></span>
+            <span id="bar-t1-lbl"></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--border)] overflow-hidden flex">
+            <div id="bar-t0" class="h-full transition-all" style="background:var(--success)"></div>
+            <div id="bar-t1" class="h-full transition-all" style="background:var(--primary)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE REASON-CODE PLAYBOOK ROUTER -->
+    <section class="space-y-4 pt-6 border-t border-[var(--border)]">
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">2. What Ops Actually Does</div>
+        <h2 class="text-2xl font-bold tracking-tight">Reason-Code Action Playbooks</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Every flagged order delivers a <strong>Logistics vs. Quality risk split</strong> and its <strong>top 3 plain-English clues</strong> so Ops runs the right intervention instead of wasting shipping-expedite budget on on-time packages. Click a playbook to preview a live alert ticket:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <div class="md:col-span-5 space-y-2 text-xs" id="pb-list"></div>
+        <div class="md:col-span-7 p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] flex flex-col justify-between space-y-3 text-xs" id="pb-preview"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE 3-PHASE ROLLOUT TIMELINE -->
+    <section class="space-y-4 pt-6 border-t border-[var(--border)]">
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--primary)">3. Safe Deployment &amp; Causal Measurement</div>
+        <h2 class="text-2xl font-bold tracking-tight">3-Phase Rollout &amp; A/B Measurement Plan</h2>
+      </div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Historical data measures <strong>risk</strong>, not <strong>causal save rate</strong>. Before scaling to 100%, we verify that proactive outreach reduces 1–2★ reviews rather than annoying customers:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs" id="phase-tabs"></div>
+      <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-2.5 text-sm" id="phase-detail"></div>
+    </section>
+
+    <!-- SECTION 4: HONEST LIMITATIONS -->
+    <section class="space-y-4 pt-6 border-t border-[var(--border)]">
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider" style="color:var(--warning)">4. Transparency &amp; Risk Management</div>
+        <h2 class="text-2xl font-bold tracking-tight">Honest Limitations (What the Data Cannot Do)</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-3">
+          <div class="text-sm font-bold">Irreducible Human &amp; Product Noise</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Even a theoretical future-seeing oracle that knows with <strong>100% certainty</strong> which packages will arrive late caps at <strong>0.732 ROC-AUC</strong> on angry reviews (our leak-free T1 model reaches <strong>0.703</strong>), because <strong>~9.5% of on-time orders</strong> still receive 1–2★ for sizing, taste, or transit damage invisible pre-delivery.
+          </p>
+          <div class="space-y-2 pt-1 font-mono">
+            <div>
+              <div class="flex justify-between mb-0.5"><span>Future-Seeing y_late Oracle (Ceiling)</span><span>0.732 ROC</span></div>
+              <div class="w-full h-2 rounded bg-[var(--border)]"><div class="h-2 rounded" style="width:73.2%;background:var(--muted-foreground)"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5"><span style="color:var(--primary)">Our Leak-Free T1 Ensemble</span><span style="color:var(--primary)">0.703 ROC</span></div>
+              <div class="w-full h-2 rounded bg-[var(--border)]"><div class="h-2 rounded" style="width:70.3%;background:var(--primary)"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-3">
+          <div class="text-sm font-bold">Regime &amp; Base-Rate Drift</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Angry review rates shifted sharply from <strong>17.8%</strong> during the Mar–Apr 2018 Correios strike down to <strong>11.0%</strong> in May–Oct 2018. Our frozen probability thresholds naturally scale queue volume down during calm months (e.g., Top 10% budget → <strong>7.4%</strong> actual alerts), but <strong>weekly calibration checks</strong> and <strong>monthly retraining</strong> on the permanent holdout are mandatory.
+          </p>
+          <div class="flex items-center gap-3 pt-1 font-mono text-[11px]">
+            <span class="px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)]">Mar–Apr Strike: <strong style="color:var(--error)">17.8%</strong></span>
+            <span>→</span>
+            <span class="px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)]">May–Oct Normal: <strong style="color:var(--success)">11.0%</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span>Generated from frozen Holdout Test results (<code class="font-mono">output/operating_menu.csv</code>)</span>
+      <div class="flex gap-4">
+        <a href="readme.html" class="font-medium hover:underline" style="color:var(--primary)">Next: Technical README →</a>
+        <a href="index.html" class="hover:underline">Main Studio</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const cur = root.getAttribute("data-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+      root.setAttribute("data-theme", next);
+    }
+
+    // 1. Operating Menu Data (Exact Holdout Test Numbers: N = 25,739)
+    const TIERS = [
+      {
+        id: "cons", name: "Conservative", budget: "Top 5%", badge: "Highest Precision", badgeCol: "var(--chart-2)",
+        flaggedPct: 4.2, t0Count: 590, t1Count: 482, prec: 49.4, lift: 4.51, recall: 18.8, tp: 530,
+        note: "Nearly 1 in 2 flagged orders is truly headed for a 1–2★ review. Ideal for small Ops teams or costly interventions (vouchers / phone calls)."
+      },
+      {
+        id: "rec", name: "Recommended Elbow", budget: "Top 10%", badge: "Recommended", badgeCol: "var(--primary)",
+        flaggedPct: 7.4, t0Count: 823, t1Count: 1085, prec: 39.1, lift: 3.57, recall: 26.5, tp: 746,
+        note: "Sweet spot before diminishing returns: catches over a quarter of all dissatisfied customers while touching only 7.4% of orders."
+      },
+      {
+        id: "agg", name: "Aggressive", budget: "Top 20%", badge: "Max Coverage", badgeCol: "var(--warning)",
+        flaggedPct: 14.0, t0Count: 1147, t1Count: 2450, prec: 28.2, lift: 2.57, recall: 35.9, tp: 1013,
+        note: "Best for low-cost automated outreach (proactive SMS/email ETA alerts) during peak seasonal congestion."
+      }
+    ];
+    let curTier = "rec";
+
+    function pickTier(id) { curTier = id; renderMenu(); }
+
+    function renderMenu() {
+      const vol = Number(document.getElementById("vol-slider").value);
+      document.getElementById("vol-label").textContent = vol.toLocaleString() + " / day";
+
+      document.getElementById("tier-cards").innerHTML = TIERS.map(t => {
+        const sel = t.id === curTier;
+        return `
+          <button onclick="pickTier('${t.id}')"
+            class="text-left p-3.5 rounded-lg border cursor-pointer transition bg-[var(--card)] space-y-1.5"
+            style="border-color:${sel ? "var(--primary)" : "var(--card-border)"}; box-shadow:${sel ? "0 0 0 1px var(--primary)" : "none"}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm">${t.name}</span>
+              <span class="font-mono px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:color-mix(in srgb,${t.badgeCol} 18%,transparent);color:${t.badgeCol}">${t.budget}</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-xl font-mono font-bold" style="color:${t.badgeCol}">${t.prec}%</span>
+              <span class="text-[var(--muted-foreground)] font-mono">prec (${t.lift}× lift)</span>
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Flagged: <strong>${t.flaggedPct}%</strong> · Recall: <strong>${t.recall}%</strong> (${t.tp} TP)</div>
+          </button>`;
+      }).join("");
+
+      const t = TIERS.find(x => x.id === curTier);
+      const totFlagged = Math.round(vol * (t.flaggedPct / 100));
+      const t0Share = t.t0Count / (t.t0Count + t.t1Count);
+      const dT0 = Math.round(totFlagged * t0Share);
+      const dT1 = Math.max(0, totFlagged - dT0);
+      const dTP = Math.round(totFlagged * (t.prec / 100));
+
+      document.getElementById("sim-tier-title").textContent = `${t.name} (${t.budget} budget)`;
+      document.getElementById("sim-tier-sub").textContent = t.note;
+      document.getElementById("sim-flagged").textContent = `${totFlagged} / day (${t.flaggedPct}%)`;
+      document.getElementById("sim-split").textContent = `${dT0} T0 / ${dT1} T1`;
+      document.getElementById("sim-tp").textContent = `~${dTP} saved-pool`;
+      document.getElementById("sim-prec").textContent = `${t.prec}% · ${t.lift}×`;
+
+      const pct0 = Math.round(t0Share * 100);
+      document.getElementById("bar-t0").style.width = pct0 + "%";
+      document.getElementById("bar-t1").style.width = (100 - pct0) + "%";
+      document.getElementById("bar-t0-lbl").textContent = `Stage 1 (T0 Early ~10d): ${pct0}% (${t.t0Count} holdout alerts)`;
+      document.getElementById("bar-t1-lbl").textContent = `Stage 2 (T1 Deferred ~5d): ${100 - pct0}% (${t.t1Count} holdout alerts)`;
+    }
+
+    // 2. Reason-Code Playbooks
+    const PLAYBOOKS = [
+      {
+        id: "t0", tag: "Stage 1 · T0 (~10d runway)", col: "var(--success)",
+        title: "Early Warning (High-Confidence T0)",
+        short: "Nudge seller on dispatch SLA + add ETA buffer.",
+        orderId: "#a491c8e2... · SP → CE (2,370 km)",
+        prob: "54% Angry Risk (T0 LCB ≥ τ_high)",
+        logShare: 72,
+        clues: ["Seller has 19 open unshipped orders right now (+0.62)", "Long cross-state corridor SP → CE (+0.41)", "Tight promised ETA vs distance (+0.29)"],
+        action: "Send automated seller dispatch reminder immediately and proactively widen customer ETA buffer before carrier handoff."
+      },
+      {
+        id: "t1log", tag: "Stage 2 · T1 Logistics (≥ 55% shipping)", col: "var(--warning)",
+        title: "Logistics-Driven Delay Alarm",
+        short: "Escalate carrier + send proactive ETA update / credit.",
+        orderId: "#541d81a8... · SP → RJ (430 km)",
+        prob: "71% Angry Risk (78% Logistics / 22% Quality)",
+        logShare: 78,
+        clues: ["Seller missed shipping deadline by +4.2 days (+0.95)", "RJ corridor 30-day late rate spiked to 26% (+0.48)", "Only 3.1 days remaining before promised ETA (+0.37)"],
+        action: "Escalate package with carrier hub now and message the customer a proactive ETA update (or goodwill voucher) before the promised date passes."
+      },
+      {
+        id: "t1qual", tag: "Stage 2 · T1 Quality (< 55% shipping)", col: "var(--chart-3)",
+        title: "Quality-Driven Risk (Package On Time!)",
+        short: "Do NOT expedite shipping — audit seller/SKU quality.",
+        orderId: "#9c02f1b4... · SP → SP (38 km)",
+        prob: "42% Angry Risk (24% Logistics / 76% Quality)",
+        logShare: 24,
+        clues: ["4-item multi-seller basket (high missing-item risk) (+0.54)", "Sparse listing (1 photo, short description) (+0.33)", "High freight-to-price ratio (0.46) (+0.26)"],
+        action: "Do NOT spend carrier-expedite budget (package is on time). Route seller/SKU for listing & packing QC audit and schedule a post-delivery check-in."
+      }
+    ];
+    let curPB = "t1log";
+
+    function pickPB(id) { curPB = id; renderPlaybooks(); }
+
+    function renderPlaybooks() {
+      document.getElementById("pb-list").innerHTML = PLAYBOOKS.map(p => {
+        const sel = p.id === curPB;
+        return `
+          <button onclick="pickPB('${p.id}')"
+            class="w-full text-left p-3 rounded-lg border cursor-pointer transition bg-[var(--card)] space-y-1"
+            style="border-color:${sel ? p.col : "var(--card-border)"}; box-shadow:${sel ? `0 0 0 1px ${p.col}` : "none"}">
+            <div class="font-mono text-[10px] font-bold uppercase" style="color:${p.col}">${p.tag}</div>
+            <div class="font-bold text-sm">${p.title}</div>
+            <div class="text-[var(--muted-foreground)]">${p.short}</div>
+          </button>`;
+      }).join("");
+
+      const p = PLAYBOOKS.find(x => x.id === curPB);
+      document.getElementById("pb-preview").innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+            <span class="font-mono font-bold">${p.orderId}</span>
+            <span class="font-mono px-2 py-0.5 rounded font-bold" style="background:color-mix(in srgb,${p.col} 18%,transparent);color:${p.col}">${p.prob}</span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between font-mono text-[11px] text-[var(--muted-foreground)]">
+              <span>Logistics Share: ${p.logShare}%</span>
+              <span>On-Time Quality Share: ${100 - p.logShare}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden flex">
+              <div style="width:${p.logShare}%;background:var(--warning)"></div>
+              <div style="width:${100 - p.logShare}%;background:var(--chart-3)"></div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="font-mono uppercase text-[10px] text-[var(--muted-foreground)]">Top-3 Plain-English TreeSHAP Clues</div>
+            <ul class="pl-4 list-disc space-y-1 text-[var(--foreground)]">
+              ${p.clues.map(c => `<li>${c}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+        <div class="p-3 rounded bg-[var(--background)] border-l-4 space-y-0.5" style="border-left-color:${p.col}">
+          <div class="font-mono uppercase text-[10px] text-[var(--muted-foreground)]">Prescribed Ops Action</div>
+          <div class="font-semibold text-[13px] leading-snug">${p.action}</div>
+        </div>`;
+    }
+
+    // 3. 3-Phase Rollout
+    const PHASES = [
+      {
+        id: "p1", label: "Phase 1 · Weeks 1–2", title: "Shadow Mode (Zero Customer Action)",
+        goal: "Run T0 → T1 scoring daily in production without sending any customer messages or seller nudges.",
+        checks: ["Verify live feature freshness (carrier handoff timestamps & 30-day rolling congestion tables).", "Confirm daily queue volume stays within Ops capacity band (~7.4% at Recommended tier).", "Check live predicted probabilities against actual 1–2★ review rates for calibration drift."]
+      },
+      {
+        id: "p2", label: "Phase 2 · Weeks 3–8", title: "50/50 Randomized A/B Pilot",
+        goal: "Measure true causal reduction in 1–2★ reviews and refund tickets inside the flagged Recommended queue.",
+        checks: ["Randomize flagged orders 50% Treatment (Ops playbook) vs. 50% Control (status quo).", "Cluster seller-level quality audits by seller_id to prevent spillover between treatment and control.", "Exit gate: positive net reduction in 1–2★ rate with zero uptick in customer annoyance/unsubscribes."]
+      },
+      {
+        id: "p3", label: "Phase 3 · Week 9+", title: "Full Rollout + Permanent 5–10% Holdout",
+        goal: "Deploy to 90–95% of flagged orders while preserving clean measurement and retraining hygiene.",
+        checks: ["Keep a permanent un-intervened 5–10% control holdout to track ongoing causal lift.", "Retrain monthly ONLY on un-intervened orders — prevents the intervention feedback loop (where rescued orders teach the model that late handoffs are safe).", "Monitor weekly calibration ECE and re-freeze Val thresholds if carrier regimes shift."]
+      }
+    ];
+    let curPhase = "p1";
+
+    function pickPhase(id) { curPhase = id; renderPhases(); }
+
+    function renderPhases() {
+      document.getElementById("phase-tabs").innerHTML = PHASES.map(ph => {
+        const sel = ph.id === curPhase;
+        return `
+          <button onclick="pickPhase('${ph.id}')"
+            class="p-3 rounded-lg border text-left cursor-pointer transition bg-[var(--card)]"
+            style="border-color:${sel ? "var(--primary)" : "var(--card-border)"}; box-shadow:${sel ? "0 0 0 1px var(--primary)" : "none"}">
+            <div class="font-mono text-[10px] uppercase font-bold" style="color:${sel ? "var(--primary)" : "var(--muted-foreground)"}">${ph.label}</div>
+            <div class="font-bold mt-0.5">${ph.title}</div>
+          </button>`;
+      }).join("");
+
+      const ph = PHASES.find(x => x.id === curPhase);
+      document.getElementById("phase-detail").innerHTML = `
+        <div class="font-bold text-base">${ph.label} — ${ph.title}</div>
+        <p class="text-[var(--muted-foreground)]">${ph.goal}</p>
+        <ul class="pl-5 list-disc space-y-1.5 text-[13.5px]">
+          ${ph.checks.map(c => `<li>${c}</li>`).join("")}
+        </ul>`;
+    }
+
+    renderMenu();
+    renderPlaybooks();
+    renderPhases();
+  </script>
+</body>
+</html>
