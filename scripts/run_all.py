@@ -1,7 +1,8 @@
-"""Single-command Docker entrypoint orchestrating staging, mart, experiments, and output."""
+"""Single-command Docker entrypoint orchestrating the entire end-to-end pipeline -> output/."""
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 EXPECTED_RAW_CSVS: tuple[str, ...] = (
@@ -27,14 +28,21 @@ def verify_raw_data(raw_dir: Path) -> list[Path]:
 
 
 def main() -> None:
-    """Run currently implemented pipeline stages (staging -> mart -> chronological splits)."""
+    """Run full pipeline: staging -> mart -> splits -> 2-stage cascade & SHAP -> reports."""
+    from scripts.collect_reports import main as collect_reports_main
+    from scripts.run_cascade import main as run_cascade_main
     from scripts.run_mart import main as run_mart_main
     from scripts.run_splits import main as run_splits_main
     from scripts.run_staging import main as run_staging_main
 
+    t0 = time.perf_counter()
     run_staging_main([])
     run_mart_main([])
     run_splits_main([])
+    run_cascade_main([])
+    collect_reports_main([])
+    elapsed = time.perf_counter() - t0
+    print(f"\n[run_all] Full end-to-end pipeline completed in {elapsed:.2f}s -> output/")
 
 
 if __name__ == "__main__":

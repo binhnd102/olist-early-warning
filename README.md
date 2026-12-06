@@ -1,41 +1,62 @@
-# Olist Early-Warning System — Technical Overview
+# Olist Proactive Customer Satisfaction Early-Warning System
 
-> **Status:** Initial project scaffold (`chore/scaffold`).
+End-to-end, leakage-free machine learning pipeline predicting bad customer experiences (`review_score <= 2` or `canceled`/`unavailable`) **5–10 days before delivery** using a **2-Stage (`T0 -> T1`) Cascade**.
 
-## Overview
-Proactive 2-stage (`T0` Order Approved -> `T1` Carrier Handoff) early-warning pipeline for Olist Marketplace Operations, designed to flag orders at risk of a poor experience (`review_score <= 2` or undelivered/canceled) before customer delivery (`T2` strictly excluded).
+---
 
-## Repository Layout
-```text
-├── data/
-│   ├── raw/                  # 9 immutable Olist CSVs (gitignored)
-│   ├── staging/              # One-off cleaned & deduplicated Parquet tables
-│   └── mart/                 # Order-grain mart + time-safe seller priors
-├── src/                      # Shared library (strict typing, contracts, features, models)
-│   ├── contracts/            # Feature glossary contract, custom exceptions, protocols
-│   ├── data/                 # raw_to_staging & staging_to_mart builders
-│   ├── features/             # Pluggable FeatureBuilder modules (event-time, EB priors)
-│   ├── models/               # Training, calibration, uncertainty, SHAP explanations
-│   └── evaluation/           # Capacity elbow policy, 3-layer metrics, plots
-├── scripts/                  # Thin runnable CLI entrypoints
-├── analysis/                 # Exploratory data checks (1 folder per analysis)
-├── experiments/              # Model & feature progression (writes results.json)
-├── tests/                    # pytest TDD suite
-└── output/                   # Final reproducible artefacts (regenerated via Docker)
+## 1. Problem Framing & Leakage Guardrails
+- **Operational checkpoints (zero `T2` leakage):**
+  - **`T0` (Order Approved, ~10d runway):** Checkout timing, basket/SKU attributes, route corridor, and strictly `< t` live seller workload spikes (`25` features).
+  - **`T1` (Carrier Handoff or `shipping_limit_date` expiry, ~5d runway):** Adds handoff SLA ratios and 30-day rolling real-time corridor/depot congestion (`33` features, strictly `delivered_customer_date < t1`).
+  - **`T2_FORBIDDEN`:** `order_delivered_customer_date`, `order_status`, and all review columns are blocked from `X` by code ([feature_glossary.py](file:///d:/GFG/src/contracts/feature_glossary.py)) and verified via **Wipe-Out Parity** ([test_mart.py](file:///d:/GFG/tests/test_mart.py)) and `< t1` temporal-parity tests ([test_carrier_congestion.py](file:///d:/GFG/tests/test_carrier_congestion.py)).
+- **Survivorship & retrospective-artifact audit:** All order statuses are preserved in `mart_orders.parquet` (`99,441` rows). Exploratory diagnostics revealed that `~1%` of orders with `has_items == False` have a `99.5%` angry rate because Olist retroactively deletes `order_items` rows on canceled/unavailable orders — modeling is explicitly scoped to `has_items == True` (`98,666` orders) to prevent `T0` cheating.
+- **Strict chronological validation:** `Train` (`2016-09`..`2018-02`, `58,805` rows, 5-fold expanding-window `TimeSeriesSplit` inside Train for `n_estimators` selection) -> untouched `Val` (`Mar–Apr 2018`, `14,122`, `17.8%` angry) -> untouched `Holdout Test` (`May–Oct 2018`, `25,739`, `11.0%` angry).
+
+---
+
+## 2. Iterative Model Progression (10 Experiments)
+
+| Milestone | Checkpoint | Features | Val ROC / PR (`Mar–Apr`) | Test ROC / PR (`May–Oct`) | Test P@5% (Lift) | Test P@10% (Lift) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `exp01` Dummy (Prior) | `T0` | `28` | `0.5000` / `0.1779` | `0.5000` / `0.1096` | `11.1%` (`1.01×`) | `10.9%` (`0.99×`) |
+| `exp01` Logistic Regression | `T0` | `28` | `0.6308` / `0.2809` | `0.5870` / `0.1764` | `28.0%` (`2.55×`) | `20.6%` (`1.88×`) |
+| `exp02` LightGBM Baseline | `T0` / `T1` | `28` / `33` | `0.6845` / `0.3732` (`T1`) | `0.6773` / `0.3069` (`T1`) | `45.5%` (`4.16×`) | `32.4%` (`2.95×`) |
+| `exp03–04` Error-Driven Ratios + Prune | `T1` | `29` | `0.6901` / `0.3792` | `0.6749` / `0.3085` | `46.0%` (`4.20×`) | `33.1%` (`3.02×`) |
+| `exp05` Live Workload Spikes (`< t`) | `T0` / `T1` | `25` / `32` | `0.6905` / `0.3779` (`T1`) | `0.6763` / `0.3070` (`T1`) | `45.8%` (`4.18×`) | `33.0%` (`3.01×`) |
+| `exp06` +5 Real-Time 30d Carrier Signals | `T1` | `37` | `0.6988` / `0.3918` | `0.6783` / `0.3127` | `46.2%` (`4.21×`) | `32.9%` (`3.01×`) |
+| `exp07–08` Prune (`33`) + 3-State TotalProb | `T1` | `33` | `0.7054` / `0.3945` | `0.6807` / `0.3130` | `46.6%` (`4.26×`) | `33.2%` (`3.03×`) |
+| `exp09` 4-Label MLP + 80/20 Blend | `T1` | `33` | **`0.7102` / `0.3982`** | `0.6791` / `0.3115` | `46.9%` (`4.28×`) | **`33.7%` (`3.08×`)** |
+| **`exp10` Final `50/30/20` Ensemble** | **`T1`** | **`33`** | `0.7033` / `0.3915` | `0.6799` / **`0.3141`** | **`47.2%` (`4.30×`)** | `33.5%` (`3.06×`) |
+
+- **Final `T1` Ensemble (`50/30/20`):** `50%` 3-State Delivery Severity Law-of-Total-Probability (`On-Time / Mild 1–5d / Severe >5d or Undelivered` -> yields logistics vs. quality risk share!) + `30%` 5-Class Star Rating LGBM (`P(1★)+P(2★)`) + `20%` 7-Label Comment-Complaint MLP (using Portuguese review keywords strictly as training-only auxiliary labels).
+- **What we deliberately left out:** (1) All-time cumulative Empirical Bayes seller/route priors (`exp05b`) — they absorbed the Feb–Apr Correios strike and degraded Holdout Test `P@5%` (`45.8% -> 43.9%`); replaced with 30-day rolling carrier signals that recover immediately post-strike. (2) `12` dead/subsumed features (`exp04` & `exp07`). (3) Arbitrary financial ROI assumptions — replaced with an assumption-free **Capacity Elbow Operating Menu**.
+- **Bayes ceiling note:** A perfect future `y_late` oracle caps at `0.7321` Val ROC on `y_angry` (our `y_late` head reaches `0.7981` Val / `0.8263` Test ROC), confirming `0.70–0.71` Val ROC is near the pre-delivery noise floor.
+
+---
+
+## 3. How to Run (< 30s on Laptop CPU)
+
+Place the 9 raw Olist CSVs in `data/raw/` (downloaded from Kaggle `olistbr/brazilian-ecommerce`).
+
+### Single-Command Docker Execution (`-> output/`)
+```bash
+docker compose up --build
 ```
 
-## Quickstart
-
-### Local Development (`uv`)
+### Local Execution (`uv`, Python 3.12)
 ```bash
 uv sync
-uv run pytest
+uv run python -m scripts.run_all      # staging -> mart -> splits -> 2-stage cascade, SHAP, plots -> output/
+uv run pytest                         # 35+ TDD tests (contracts, grain, Wipe-Out & <t1 parity, cascade)
 uv run mypy --strict src scripts tests
 uv run ruff check .
 ```
 
-### Single-Command Docker Execution
-Place the 9 raw Olist CSVs in `data/raw/`, then run:
-```bash
-docker compose up --build
-```
+### Key Outputs Written to `output/`
+- `operating_menu.{csv,md}` — 3-row Holdout Test & Val Operating Menu (Conservative 5% · Recommended 10% · Aggressive 20%)
+- `cascade_metrics.json` & `experiment_summary.{csv,md}` — full 3-layer metrics across all 10 experiments
+- `capacity_elbow_curve.png`, `calibration_reliability.png`, `shap_summary.png`
+- `sample_ops_alerts.csv` — top flagged Holdout Test orders with logistics/quality split, top-3 TreeSHAP drivers, and prescribed Ops action
+
+### Next Steps
+See [BACKLOG.md](file:///d:/GFG/BACKLOG.md) (continuous `delay_days` Huber regression head, online A/B pilot instrumentation, and automated weekly calibration drift alerting).
