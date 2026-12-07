@@ -83,13 +83,13 @@
   <div class="sticky top-0 z-20 backdrop-blur border-b border-[var(--border)] bg-[var(--background)]/90">
     <div class="max-w-4xl mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-3">
-        <a href="index.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Studio</a>
-        <span class="text-[var(--border)]">/</span>
-        <a href="recommendation.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Exec Memo</a>
-        <span class="text-[var(--border)]">/</span>
-        <a href="readme.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Tech README</a>
-        <span class="text-[var(--border)]">/</span>
-        <span class="font-bold" style="color:var(--primary)">Appendix · Q&amp;A</span>
+        <a href="index.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">1. Tech README</a>
+        <span class="text-[var(--border)]">→</span>
+        <a href="recommendation.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">2. Exec Memo</a>
+        <span class="text-[var(--border)]">→</span>
+        <span class="font-bold" style="color:var(--primary)">3. Appendix · Q&amp;A</span>
+        <span class="text-[var(--border)]">|</span>
+        <a href="studio.html" class="font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Full Studio</a>
         <span class="text-[var(--border)]">·</span>
         <a href="#q1-features" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q1</a>
         <a href="#q2-heads-ensemble" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Q2</a>
@@ -506,7 +506,11 @@
     <!-- Footer Note for Adding More Q&A -->
     <section class="max-w-3xl mx-auto pt-6 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
       <span>Source of truth: <code class="font-mono">src/contracts/feature_sets.py</code> · <code class="font-mono">src/models/heads.py</code> · <code class="font-mono">src/evaluation/capacity_elbow.py</code></span>
-      <a href="index.html" class="font-medium hover:underline" style="color:var(--primary)">← Back to Main Studio</a>
+      <div class="flex gap-4">
+        <a href="recommendation.html" class="hover:underline">← Back: Exec Memo</a>
+        <a href="index.html" class="font-medium hover:underline" style="color:var(--primary)">Home: Tech README</a>
+        <a href="studio.html" class="hover:underline">Full Studio</a>
+      </div>
     </section>
 
   </main>

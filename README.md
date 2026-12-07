@@ -2,7 +2,7 @@
 
 End-to-end, leakage-free machine learning pipeline predicting bad customer experiences (`review_score <= 2` or `canceled`/`unavailable`) **5–10 days before delivery** using a **2-Stage (`T0 -> T1`) Cascade**.
 
-> **Interactive Walkthrough Studio (GitHub Pages):** https://binhnd102.github.io/olist-early-warning/ — visual framing, 9-to-1 data DAG, capacity-elbow simulator, and live inference compute flowchart (`docs/index.html`).
+> **Interactive Walkthrough Site (GitHub Pages):** https://binhnd102.github.io/olist-early-warning/ — **1. Tech README** (`docs/index.html`) → **2. Exec Memo** (`recommendation.html`) → **3. Appendix · Q&A** (`appendix.html`) · Coding agents: see [AGENTS.md](AGENTS.md).
 
 ---
 
@@ -49,7 +49,7 @@ docker compose up --build
 ```bash
 uv sync
 uv run python -m scripts.run_all      # staging -> mart -> splits -> 2-stage cascade, SHAP, plots -> output/
-uv run pytest                         # 41 TDD tests (contracts, grain, Wipe-Out & <t1 parity, cascade, Docker)
+uv run pytest                         # 43 TDD tests (contracts, grain, Wipe-Out & <t1 parity, cascade, Docker, architecture)
 uv run mypy --strict src scripts tests
 uv run ruff check .
 ```

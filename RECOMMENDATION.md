@@ -32,7 +32,7 @@ Rather than assuming fragile dollar values for intervention costs or save rates,
 Every flagged order includes a **Logistics vs. On-Time Quality risk split** and its **top 3 plain-English drivers** (see `output/sample_ops_alerts.csv`):
 1. **Flagged at `T0` (Early Warning, ~10d runway):** Send automated seller dispatch reminder and add a proactive ETA buffer on known congested corridors.
 2. **Flagged at `T1` — Logistics-Driven (`≥ 55%` shipping risk):** Escalate with the carrier and send the customer a proactive ETA update (or goodwill credit) *before* the promised date passes.
-3. **Flagged at `T1` — Quality-Driven (`< 55%` shipping risk):** **Do not waste money expediting shipping** (the package is on time!). Route the seller/SKU for a listing/packing quality audit and a post-delivery check-in.
+3. **Flagged at `T1` — Quality-Driven (`< 55%` shipping risk):** **Do not waste money expediting shipping** (the package is predicted to arrive on time!). Route the seller/SKU for a listing/packing quality audit and a post-delivery check-in.
 
 ---
 
