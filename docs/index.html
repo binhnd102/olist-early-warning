@@ -163,6 +163,16 @@
           <li><strong class="text-[var(--foreground)]">Arbitrary dollar ROI assumptions:</strong> Replaced with an assumption-free <strong>Capacity Elbow Operating Menu</strong>.</li>
         </ul>
       </div>
+
+      <!-- Honest Modeling Limitations -->
+      <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
+        <div class="font-bold text-sm" style="color:var(--warning)">Honest Modeling Limitations</div>
+        <ul class="pl-5 list-disc space-y-1">
+          <li><strong class="text-[var(--foreground)]">Model-selection discipline (<code class="font-mono">exp10</code> vs. <code class="font-mono">exp09</code>):</strong> <code class="font-mono">exp10</code> was chosen for richer training-only supervision (5-star + 7-label complaint topics) and top Holdout Test <code class="font-mono">P@5%</code>/<code class="font-mono">PR-AUC</code>, even though <code class="font-mono">exp09</code> edged it on <code class="font-mono">Val</code> (0.7102 vs. 0.7033 ROC). Model selection should never rely on Test — future refreshes should lock blend choice strictly via multi-window rolling CV inside <code class="font-mono">Train + Val</code>.</li>
+          <li><strong class="text-[var(--foreground)]">TreeSHAP surrogate approximation:</strong> Fast per-order reason codes (3.9 ms) come from a standalone binary T1 LightGBM surrogate trained on the same 33 features rather than exact SHAP of the 50/30/20 blend (next step: distill onto ensemble log-odds).</li>
+          <li><strong class="text-[var(--foreground)]">No exhaustive hyperparameter tuning:</strong> Only <code class="font-mono">n_estimators</code> was selected via 5-fold Train CV; other tree/MLP hyperparameters use sensible regularized defaults. Full HPO is straightforward to add, but gains are expected to be incremental given proximity to the 0.7321 Bayes ceiling.</li>
+        </ul>
+      </div>
     </section>
 
     <!-- SECTION 3: INTERACTIVE RUN COMMANDS & OUTPUT ARTEFACT EXPLORER -->
