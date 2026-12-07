@@ -131,6 +131,7 @@
 
       <!-- Interactive Progression Chart -->
       <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] space-y-3">
+        <div id="metric-explain" class="px-3 py-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
         <svg id="exp-chart" viewBox="0 0 780 210" class="w-full h-auto select-none"></svg>
         <div id="exp-callout" class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
       </div>
@@ -280,10 +281,23 @@
     ];
 
     const METRICS = {
-      p5:      { label: "Test P@5% (%)", key: "p5", min: 0, max: 55, fmt: v => v.toFixed(1) + "%", ceil: null },
-      testPr:  { label: "Test PR-AUC",   key: "testPr", min: 0.05, max: 0.35, fmt: v => v.toFixed(4), ceil: null },
-      valRoc:  { label: "Val ROC-AUC",   key: "valRoc", min: 0.45, max: 0.76, fmt: v => v.toFixed(4), ceil: { val: 0.7321, label: "y_late Oracle Ceiling (0.7321)" } },
-      testRoc: { label: "Test ROC-AUC",  key: "testRoc", min: 0.45, max: 0.72, fmt: v => v.toFixed(4), ceil: null }
+      p5: {
+        label: "Test P@5% (%)", key: "p5", min: 0, max: 55, fmt: v => v.toFixed(1) + "%", ceil: null,
+        why: "Primary Ops metric — measures what % of the riskiest 5% flagged orders are truly angry (random = 10.96%). Directly reflects real daily queue precision without guessing dollar ROI."
+      },
+      testPr: {
+        label: "Test PR-AUC", key: "testPr", min: 0.05, max: 0.35, fmt: v => v.toFixed(4), ceil: null,
+        why: "Primary imbalanced ML metric — area under Precision vs. Recall across all cutoffs (random = base rate 0.1096, not 0.50). Strictly penalizes top-of-queue false alarms that Ops would waste time calling."
+      },
+      valRoc: {
+        label: "Val ROC-AUC", key: "valRoc", min: 0.45, max: 0.76, fmt: v => v.toFixed(4),
+        ceil: { val: 0.7321, label: "y_late Oracle Ceiling (0.7321)" },
+        why: "Base-rate-invariant ranking check on the Mar–Apr strike validation split (17.8% angry) — lets us benchmark fairly against the 0.7321 ceiling of a theoretical future-seeing y_late oracle."
+      },
+      testRoc: {
+        label: "Test ROC-AUC", key: "testRoc", min: 0.45, max: 0.72, fmt: v => v.toFixed(4), ceil: null,
+        why: "Base-rate-invariant global ranking check on untouched May–Oct holdout (11.0% angry) — confirms discrimination holds after the Correios strike ends, independent of base-rate drift."
+      }
     };
     let curMetric = "p5";
     let curExpIdx = EXPS.length - 1;
@@ -299,6 +313,8 @@
       }).join("");
 
       const m = METRICS[curMetric];
+      document.getElementById("metric-explain").innerHTML =
+        `<strong style="color:var(--primary)">${m.label}:</strong> ${m.why}`;
       const W = 780, H = 210, padL = 54, padR = 24, padT = 22, padB = 34;
       const cw = W - padL - padR, ch = H - padT - padB;
       const xOf = i => padL + (i / (EXPS.length - 1)) * cw;
